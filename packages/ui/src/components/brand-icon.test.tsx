@@ -3,39 +3,24 @@ import { describe, expect, it } from "vitest";
 import { BrandIcon } from "./brand-icon";
 
 describe("BrandIcon", () => {
-	it("renders two img elements (light + dark variants)", () => {
+	it("renders MonCV text", () => {
 		render(<BrandIcon />);
-		const imgs = screen.getAllByAltText("Reactive Resume");
-		expect(imgs).toHaveLength(2);
+		expect(screen.getByText("MonCV")).toBeInTheDocument();
 	});
 
-	it("uses 'logo' as default variant", () => {
+	it("renders as a span element", () => {
 		render(<BrandIcon />);
-		const imgs = screen.getAllByAltText("Reactive Resume");
-		expect(imgs.some((img) => img.getAttribute("src") === "/logo/dark.svg")).toBe(true);
-		expect(imgs.some((img) => img.getAttribute("src") === "/logo/light.svg")).toBe(true);
+		const el = screen.getByText("MonCV");
+		expect(el.tagName).toBe("SPAN");
 	});
 
-	it("uses 'icon' variant when specified", () => {
-		render(<BrandIcon variant="icon" />);
-		const imgs = screen.getAllByAltText("Reactive Resume");
-		expect(imgs.some((img) => img.getAttribute("src") === "/icon/dark.svg")).toBe(true);
-		expect(imgs.some((img) => img.getAttribute("src") === "/icon/light.svg")).toBe(true);
-	});
-
-	it("merges custom className on both imgs", () => {
+	it("merges custom className", () => {
 		render(<BrandIcon className="my-custom" />);
-		const imgs = screen.getAllByAltText("Reactive Resume");
-		for (const img of imgs) {
-			expect(img).toHaveClass("my-custom");
-		}
+		expect(screen.getByText("MonCV")).toHaveClass("my-custom");
 	});
 
-	it("hides dark variant by default (light mode); dark mode reveals it via dark:block", () => {
+	it("has bold font class", () => {
 		render(<BrandIcon />);
-		const imgs = screen.getAllByAltText("Reactive Resume");
-		const darkImg = imgs.find((img) => img.getAttribute("src") === "/logo/dark.svg");
-		expect(darkImg).toHaveClass("hidden");
-		expect(darkImg).toHaveClass("dark:block");
+		expect(screen.getByText("MonCV")).toHaveClass("font-bold");
 	});
 });

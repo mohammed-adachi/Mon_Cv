@@ -1,30 +1,29 @@
-import { sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import Database from "better-sqlite3";
 import { env } from "@reactive-resume/env/server";
 
 export async function resetDatabase() {
 	console.log("Resetting database...");
 
-	const pool = new Pool({ connectionString: env.DATABASE_URL });
-	const db = drizzle({ client: pool });
+	const db = new Database(env.DATABASE_URL);
 
 	try {
-		await db.transaction(async (tx) => {
-			await tx.execute(sql`DROP SCHEMA drizzle CASCADE`);
-			await tx.execute(sql`CREATE SCHEMA drizzle`);
-			await tx.execute(sql`GRANT ALL ON SCHEMA drizzle TO postgres`);
+		const tables = db
+			.prepare(
+				"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_drizzle%'",
+			)
+			.all() as { name: string }[];
 
-			await tx.execute(sql`DROP SCHEMA public CASCADE`);
-			await tx.execute(sql`CREATE SCHEMA public`);
-			await tx.execute(sql`GRANT ALL ON SCHEMA public TO postgres`);
-		});
+		for (const { name } of tables) {
+			db.prepare(`DROP TABLE IF EXISTS "${name}"`).run();
+		}
+
+		db.prepare("DELETE FROM _drizzle_migrations").run();
 
 		console.log("Database reset completed");
 	} catch (error) {
 		console.error("Database reset failed:", error);
 	} finally {
-		await pool.end();
+		db.close();
 	}
 }
 

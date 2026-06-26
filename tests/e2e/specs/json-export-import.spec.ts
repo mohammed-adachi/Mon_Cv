@@ -20,7 +20,7 @@ test("exports and imports a resume JSON backup", async ({ authPage: page }, test
 	await page.getByText("Import an existing resume").click();
 	const dialog = page.getByRole("dialog", { name: "Import an existing resume" });
 	await dialog.getByRole("combobox").click();
-	await page.getByRole("option", { name: "Reactive Resume (JSON)" }).click();
+	await page.getByRole("option", { name: "MonCV (JSON)" }).click();
 	await dialog.locator('input[type="file"]').setInputFiles(downloadPath);
 	await dialog.getByRole("button", { name: "Import", exact: true }).click();
 

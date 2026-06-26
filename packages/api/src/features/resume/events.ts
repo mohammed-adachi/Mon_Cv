@@ -1,12 +1,3 @@
-import { getPool } from "@reactive-resume/db/client";
-
-const RESUME_UPDATED_CHANNEL = "resume_updated";
-
-type PgNotification = {
-	channel?: string | undefined;
-	payload?: string | undefined;
-};
-
 export type ResumeUpdatedEvent = {
 	type: "resume.updated";
 	resumeId: string;
@@ -21,25 +12,24 @@ type SubscribeResumeUpdatedInput = {
 	signal?: AbortSignal;
 };
 
-function isResumeUpdatedEvent(value: unknown): value is ResumeUpdatedEvent {
-	if (!value || typeof value !== "object") return false;
+const listeners = new Map<string, Set<(event: ResumeUpdatedEvent) => void>>();
 
-	const event = value as Partial<ResumeUpdatedEvent>;
-	return (
-		event.type === "resume.updated" &&
-		typeof event.resumeId === "string" &&
-		typeof event.userId === "string" &&
-		typeof event.updatedAt === "string" &&
-		typeof event.mutation === "string"
-	);
+function getKey(resumeId: string, userId: string) {
+	return `${userId}:${resumeId}`;
 }
 
 export async function publishResumeUpdated(event: ResumeUpdatedEvent) {
-	await getPool().query("SELECT pg_notify($1, $2)", [RESUME_UPDATED_CHANNEL, JSON.stringify(event)]);
+	const key = getKey(event.resumeId, event.userId);
+	const group = listeners.get(key);
+	if (group) {
+		for (const listener of group) {
+			listener(event);
+		}
+	}
 }
 
 export async function* subscribeResumeUpdated({ resumeId, userId, signal }: SubscribeResumeUpdatedInput) {
-	const client = await getPool().connect();
+	const key = getKey(resumeId, userId);
 	const queue: ResumeUpdatedEvent[] = [];
 	let done = signal?.aborted ?? false;
 	let wake: (() => void) | undefined;
@@ -54,27 +44,19 @@ export async function* subscribeResumeUpdated({ resumeId, userId, signal }: Subs
 		resolveWake();
 	};
 
-	const onNotification = (notification: PgNotification) => {
-		if (notification.channel !== RESUME_UPDATED_CHANNEL || !notification.payload) return;
-
-		try {
-			const event = JSON.parse(notification.payload) as unknown;
-			if (!isResumeUpdatedEvent(event)) return;
-			if (event.resumeId !== resumeId || event.userId !== userId) return;
-
-			queue.push(event);
-			resolveWake();
-		} catch {
-			// Ignore malformed notifications; the refetch path is invalidation-only.
-		}
+	const onEvent = (event: ResumeUpdatedEvent) => {
+		queue.push(event);
+		resolveWake();
 	};
 
 	signal?.addEventListener("abort", onAbort, { once: true });
-	client.on("notification", onNotification);
+
+	if (!listeners.has(key)) {
+		listeners.set(key, new Set());
+	}
+	listeners.get(key)?.add(onEvent);
 
 	try {
-		await client.query(`LISTEN ${RESUME_UPDATED_CHANNEL}`);
-
 		const waitForNextEvent = async (): Promise<ResumeUpdatedEvent | null> => {
 			if (done) return null;
 
@@ -99,12 +81,12 @@ export async function* subscribeResumeUpdated({ resumeId, userId, signal }: Subs
 		yield* streamEvents();
 	} finally {
 		signal?.removeEventListener("abort", onAbort);
-		client.off("notification", onNotification);
-
-		try {
-			await client.query(`UNLISTEN ${RESUME_UPDATED_CHANNEL}`);
-		} finally {
-			client.release();
+		const group = listeners.get(key);
+		if (group) {
+			group.delete(onEvent);
+			if (group.size === 0) {
+				listeners.delete(key);
+			}
 		}
 	}
 }

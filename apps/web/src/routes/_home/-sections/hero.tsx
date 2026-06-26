@@ -1,9 +1,7 @@
-import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { ArrowRightIcon, BookIcon, SparkleIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { m } from "motion/react";
-import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
 import { CometCard } from "@/components/animation/comet-card";
 import { Spotlight } from "@/components/animation/spotlight";
@@ -29,7 +27,7 @@ export function Hero() {
 						autoPlay
 						playsInline
 						src="/videos/timelapse.mp4"
-						aria-label={t`Timelapse demonstration of building a resume with Reactive Resume`}
+						aria-label="Démonstration de la création d'un CV avec MonCV"
 						className="pointer-events-none size-full rounded-md border object-cover"
 					/>
 
@@ -41,24 +39,6 @@ export function Hero() {
 			</m.div>
 
 			<div className="relative z-10 flex max-w-2xl flex-col items-center gap-y-6 px-4 xs:px-0 text-center">
-				{/* Badge */}
-				<m.a
-					className="will-change-[transform,opacity]"
-					initial={{ opacity: 0, y: 20 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.45, delay: 0.55 }}
-					whileHover={{ y: -2, scale: 1.01 }}
-					whileTap={{ scale: 0.985 }}
-					target="_blank"
-					rel="noopener noreferrer"
-					href="https://docs.rxresu.me/getting-started"
-				>
-					<Badge variant="secondary" className="h-auto gap-1.5 px-3 py-0.5">
-						<SparkleIcon aria-hidden="true" className="size-3.5" weight="fill" />
-						<Trans>What's new in the latest version?</Trans>
-					</Badge>
-				</m.a>
-
 				{/* Headline */}
 				<m.div
 					className="will-change-[transform,opacity]"
@@ -66,12 +46,9 @@ export function Hero() {
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.45, delay: 0.7 }}
 				>
-					<Trans>
-						<p className="font-medium text-muted-foreground tracking-tight md:text-lg">Finally,</p>
-						<h1 className="mt-1 font-semibold text-4xl tracking-tight md:text-5xl lg:text-6xl">
-							A free and open-source resume builder
-						</h1>
-					</Trans>
+					<h1 className="font-semibold text-4xl tracking-tight md:text-5xl lg:text-6xl">
+						<Trans>Créez votre CV en toute simplicité</Trans>
+					</h1>
 				</m.div>
 
 				{/* Description */}
@@ -82,8 +59,8 @@ export function Hero() {
 					transition={{ duration: 0.45, delay: 0.82 }}
 				>
 					<Trans>
-						Reactive Resume is a free and open-source resume builder that simplifies the process of creating, updating,
-						and sharing your resume.
+						MonCV vous offre une interface moderne et intuitive pour concevoir un CV professionnel,
+						le personnaliser selon vos besoins et le partager en toute simplicité.
 					</Trans>
 				</m.p>
 
@@ -101,7 +78,7 @@ export function Hero() {
 						render={
 							<Link to="/dashboard">
 								<span className="relative z-10 flex items-center gap-2">
-									<Trans>Get Started</Trans>
+									<Trans>Commencer</Trans>
 									<ArrowRightIcon
 										aria-hidden="true"
 										className="size-4 transition-transform group-hover:translate-x-0.5"
@@ -110,26 +87,10 @@ export function Hero() {
 							</Link>
 						}
 					/>
-
-					<Button
-						size="lg"
-						variant="ghost"
-						className="gap-2 px-4"
-						nativeButton={false}
-						render={
-							<a href="https://docs.rxresu.me" target="_blank" rel="noopener noreferrer">
-								<BookIcon aria-hidden="true" className="size-4" />
-								<Trans>Learn More</Trans>
-								<span className="sr-only">
-									<Trans>(opens in new tab)</Trans>
-								</span>
-							</a>
-						}
-					/>
 				</m.div>
 			</div>
 
-			{/* Scroll indicator - decorative */}
+			{/* Scroll indicator */}
 			<m.div
 				aria-hidden="true"
 				role="presentation"

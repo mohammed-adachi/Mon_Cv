@@ -1,9 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { ArrowRightIcon, EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useToggle } from "usehooks-ts";
 import z from "zod";
@@ -11,9 +9,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Input } from "@reactive-resume/ui/components/input";
 import { authClient } from "@/libs/auth/client";
-import { orpc } from "@/libs/orpc/client";
 import { useAppForm } from "@/libs/tanstack-form";
-import { SocialAuth } from "../components/social-auth";
 
 const formSchema = z.object({
 	identifier: z.string().trim().toLowerCase(),
@@ -29,10 +25,7 @@ export function LoginPage({ disableEmailAuth, disableSignups }: Props) {
 	const router = useRouter();
 	const navigate = useNavigate();
 
-	const hasStartedConditionalPasskeyRef = useRef(false);
 	const [showPassword, toggleShowPassword] = useToggle(false);
-
-	const { data: providers = {} } = useQuery(orpc.auth.providers.list.queryOptions());
 
 	const form = useAppForm({
 		defaultValues: { identifier: "", password: "" },
@@ -79,25 +72,6 @@ export function LoginPage({ disableEmailAuth, disableSignups }: Props) {
 			}
 		},
 	});
-
-	useEffect(() => {
-		if (!("passkey" in providers)) return;
-		if (typeof window === "undefined") return;
-		if (!("PublicKeyCredential" in window)) return;
-		if (!PublicKeyCredential.isConditionalMediationAvailable) return;
-		if (hasStartedConditionalPasskeyRef.current) return;
-
-		hasStartedConditionalPasskeyRef.current = true;
-
-		void PublicKeyCredential.isConditionalMediationAvailable().then(async (isAvailable) => {
-			if (!isAvailable) return;
-
-			const { error } = await authClient.signIn.passkey({ autoFill: true });
-			if (error) return;
-
-			await router.invalidate();
-		});
-	}, [providers, router]);
 
 	return (
 		<>
@@ -174,18 +148,6 @@ export function LoginPage({ disableEmailAuth, disableSignups }: Props) {
 									<FormLabel>
 										<Trans comment="Label for password input on login form">Password</Trans>
 									</FormLabel>
-
-									<Button
-										tabIndex={-1}
-										variant="link"
-										nativeButton={false}
-										className="h-auto p-0 text-xs leading-none"
-										render={
-											<Link to="/auth/forgot-password">
-												<Trans comment="Link label to password reset page from login form">Forgot Password?</Trans>
-											</Link>
-										}
-									/>
 								</div>
 								<div className="flex items-center gap-x-1.5">
 									<FormControl
@@ -232,8 +194,6 @@ export function LoginPage({ disableEmailAuth, disableSignups }: Props) {
 					</Button>
 				</form>
 			)}
-
-			<SocialAuth />
 		</>
 	);
 }

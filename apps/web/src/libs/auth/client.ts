@@ -13,8 +13,13 @@ import {
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
+import { apiUrl, isTauri } from "../is-tauri";
+
 const getAuthClient = () => {
+	const baseURL = isTauri() ? apiUrl("") : undefined;
+
 	return createAuthClient({
+		baseURL,
 		plugins: [
 			dashClient(),
 			adminClient(),

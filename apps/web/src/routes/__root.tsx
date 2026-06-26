@@ -23,7 +23,6 @@ import { CommandPalette } from "@/features/command-palette";
 import { ThemeProvider } from "@/features/theme/provider";
 import { ConfirmDialogProvider } from "@/hooks/use-confirm";
 import { PromptDialogProvider } from "@/hooks/use-prompt";
-import { getSession } from "@/libs/auth/session";
 import { getLocale, isRTL, loadLocale } from "@/libs/locale";
 import { client } from "@/libs/orpc/client";
 import { getTheme } from "@/libs/theme";
@@ -37,21 +36,20 @@ type RouterContext = {
 	flags: FeatureFlags;
 };
 
-const appName = "Reactive Resume";
-const tagline = "A free and open-source resume builder";
+const appName = "MonCV";
+const tagline = "Un constructeur de CV gratuit et open-source";
 const title = `${appName} — ${tagline}`;
 const description =
-	"Reactive Resume is a free and open-source resume builder that simplifies the process of creating, updating, and sharing your resume.";
+	"MonCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	component: RootComponent,
 	head: () => {
-		const appUrl = typeof window !== "undefined" ? window.location.origin : "https://rxresu.me";
+		const appUrl = typeof window !== "undefined" ? window.location.origin : "http://localhost:3000";
 
 		return {
 			links: [
 				// Icons
-				{ rel: "icon", href: "/favicon.ico", type: "image/x-icon", sizes: "128x128" },
 				{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml", sizes: "256x256 any" },
 				{ rel: "apple-touch-icon", href: "/apple-touch-icon-180x180.png", type: "image/png", sizes: "180x180 any" },
 				// Manifest
@@ -64,10 +62,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ name: "viewport", content: "width=device-width, initial-scale=1" },
 				// Meta Tags
 				{ name: "theme-color", content: "#09090B" },
-				{ name: "application-name", content: "Reactive Resume" },
+				{ name: "application-name", content: "MonCV" },
 				{ name: "mobile-web-app-capable", content: "yes" },
 				{ name: "apple-mobile-web-app-capable", content: "yes" },
-				{ name: "apple-mobile-web-app-title", content: "Reactive Resume" },
+				{ name: "apple-mobile-web-app-title", content: "MonCV" },
 				{ name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
 				// Twitter Tags
 				{ property: "twitter:image", content: `${appUrl}/opengraph/banner.jpg` },
@@ -84,14 +82,40 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 		};
 	},
 	beforeLoad: async () => {
-		const [theme, locale, session, flags] = await Promise.all([
+		const [theme, locale, flags] = await Promise.all([
 			getTheme(),
 			getLocale(),
-			getSession(),
 			client.flags.get(),
 		]);
 
 		await loadLocale(locale);
+
+		const session = {
+			user: {
+				id: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
+				name: "Guest",
+				email: "guest@local.dev",
+				emailVerified: true,
+				image: null,
+				username: "guest",
+				displayUsername: "Guest",
+				twoFactorEnabled: false,
+				createdAt: new Date(),
+				updatedAt: new Date(),
+				banned: false,
+				role: "user",
+			},
+			session: {
+				id: "guest-session",
+				userId: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
+				expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+				createdAt: new Date(),
+				updatedAt: new Date(),
+				token: "guest-token",
+				ipAddress: null,
+				userAgent: null,
+			},
+		} satisfies AuthSession;
 
 		return { theme, locale, session, flags };
 	},

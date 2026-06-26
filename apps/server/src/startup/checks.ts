@@ -2,9 +2,9 @@ import { constants, existsSync } from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { drizzle } from "drizzle-orm/node-postgres";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { Pool } from "pg";
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { env } from "@reactive-resume/env/server";
 import { getLocalDataDirectory } from "@reactive-resume/utils/monorepo.node";
 
@@ -27,17 +27,19 @@ function resolveWorkspaceFolder(folderName: string): string {
 async function runDatabaseMigrations() {
 	console.info("Running database migrations...");
 
-	const pool = new Pool({ connectionString: env.DATABASE_URL });
-	const db = drizzle({ client: pool });
+	const client = new Database(env.DATABASE_URL);
+	client.pragma("journal_mode = WAL");
+	client.pragma("foreign_keys = ON");
+	const db = drizzle({ client });
 
 	try {
-		await migrate(db, { migrationsFolder: resolveWorkspaceFolder("migrations") });
+		migrate(db, { migrationsFolder: resolveWorkspaceFolder("migrations") });
 		console.info("Database migrations completed");
 	} catch (error) {
 		console.error("Database migrations failed", { error });
 		throw error;
 	} finally {
-		await pool.end();
+		client.close();
 	}
 }
 

@@ -62,6 +62,16 @@ async function getUserFromApiKey(apiKey: string): Promise<User | null> {
  * oRPC's `publicProcedure` and by callers outside oRPC handlers (e.g. MCP
  * tools) where `context.user` is not in scope.
  */
+async function getGuestUser(): Promise<User | null> {
+	try {
+		const [guestUser] = await db.select().from(user).where(eq(user.email, "guest@local.dev")).limit(1);
+		return guestUser ?? null;
+	} catch (error) {
+		console.warn("Guest user lookup failed:", error);
+		return null;
+	}
+}
+
 export async function resolveUserFromRequestHeaders(headers: Headers): Promise<User | null> {
 	const apiKey = headers.get("x-api-key");
 	if (apiKey) {
@@ -72,7 +82,10 @@ export async function resolveUserFromRequestHeaders(headers: Headers): Promise<U
 		if (bearerUser) return bearerUser;
 	}
 
-	return getUserFromHeaders(headers);
+	const sessionUser = await getUserFromHeaders(headers);
+	if (sessionUser) return sessionUser;
+
+	return getGuestUser();
 }
 
 const base = os.$context<ORPCContext>();

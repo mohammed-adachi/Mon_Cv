@@ -1,357 +1,377 @@
 import type { SQL } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
-import * as pg from "drizzle-orm/pg-core";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { asc, sql } from "drizzle-orm";
+import * as s from "drizzle-orm/sqlite-core";
 import { generateId } from "@reactive-resume/utils/string";
 
-function lower<T extends AnyPgColumn>(column: T): SQL<T> {
+function lower<T extends AnySQLiteColumn>(column: T): SQL<T> {
 	return sql`lower(${column})`;
 }
 
-export const user = pg.pgTable(
+export const user = s.sqliteTable(
 	"user",
 	{
-		id: pg
+		id: s
 			.text("id")
 			.notNull()
 			.primaryKey()
 			.$defaultFn(() => generateId()),
-		image: pg.text("image"),
-		name: pg.text("name").notNull(),
-		email: pg.text("email").notNull().unique(),
-		emailVerified: pg.boolean("email_verified").notNull().default(false),
-		username: pg.text("username").notNull().unique(),
-		displayUsername: pg.text("display_username").notNull().unique(),
-		twoFactorEnabled: pg.boolean("two_factor_enabled").notNull().default(false),
-		lastActiveAt: pg.timestamp("last_active_at", { withTimezone: true }),
-		role: pg.text("role").default("user"),
-		banned: pg.boolean("banned").default(false),
-		banReason: pg.text("ban_reason"),
-		banExpires: pg.timestamp("ban_expires", {
-			precision: 6,
-			withTimezone: true,
-		}),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
+		image: s.text("image"),
+		name: s.text("name").notNull(),
+		email: s.text("email").notNull().unique(),
+		emailVerified: s.integer("email_verified", { mode: "boolean" }).notNull().default(false),
+		username: s.text("username").notNull().unique(),
+		displayUsername: s.text("display_username").notNull().unique(),
+		twoFactorEnabled: s.integer("two_factor_enabled", { mode: "boolean" }).notNull().default(false),
+		lastActiveAt: s.integer("last_active_at", { mode: "timestamp_ms" }),
+		role: s.text("role").default("user"),
+		banned: s.integer("banned", { mode: "boolean" }).default(false),
+		banReason: s.text("ban_reason"),
+		banExpires: s.integer("ban_expires", { mode: "timestamp_ms" }),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
 			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.createdAt.asc()), pg.uniqueIndex("user_email_lower_unique_idx").on(lower(t.email))],
-);
-
-export const session = pg.pgTable(
-	"session",
-	{
-		id: pg
-			.text("id")
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
 			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		token: pg.text("token").notNull().unique(),
-		ipAddress: pg.text("ip_address"),
-		userAgent: pg.text("user_agent"),
-		impersonatedBy: pg.text("impersonated_by"),
-		userId: pg
-			.text("user_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
-		expiresAt: pg.timestamp("expires_at", { withTimezone: true }).notNull(),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.token, t.userId), pg.index().on(t.expiresAt)],
-);
-
-export const account = pg.pgTable(
-	"account",
-	{
-		id: pg
-			.text("id")
-			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		accountId: pg.text("account_id").notNull(),
-		providerId: pg.text("provider_id").notNull().default("credential"),
-		userId: pg
-			.text("user_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
-		scope: pg.text("scope"),
-		idToken: pg.text("id_token"),
-		password: pg.text("password"),
-		accessToken: pg.text("access_token"),
-		refreshToken: pg.text("refresh_token"),
-		accessTokenExpiresAt: pg.timestamp("access_token_expires_at", {
-			withTimezone: true,
-		}),
-		refreshTokenExpiresAt: pg.timestamp("refresh_token_expires_at", {
-			withTimezone: true,
-		}),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.userId)],
-);
-
-export const verification = pg.pgTable(
-	"verification",
-	{
-		id: pg
-			.text("id")
-			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		identifier: pg.text("identifier").notNull().unique(),
-		value: pg.text("value").notNull(),
-		expiresAt: pg.timestamp("expires_at", { withTimezone: true }).notNull(),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.identifier)],
-);
-
-export const twoFactor = pg.pgTable(
-	"two_factor",
-	{
-		id: pg
-			.text("id")
-			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		userId: pg
-			.text("user_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
-		secret: pg.text("secret").notNull(),
-		backupCodes: pg.text("backup_codes").notNull(),
-		verified: pg.boolean("verified").notNull().default(true),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.userId), pg.index().on(t.secret)],
-);
-
-export const passkey = pg.pgTable(
-	"passkey",
-	{
-		id: pg
-			.text("id")
-			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		name: pg.text("name"),
-		aaguid: pg.text("aaguid"),
-		publicKey: pg.text("public_key").notNull(),
-		credentialID: pg.text("credential_id").notNull(),
-		counter: pg.integer("counter").notNull(),
-		deviceType: pg.text("device_type").notNull(),
-		backedUp: pg.boolean("backed_up").notNull().default(false),
-		transports: pg.text("transports").notNull(),
-		userId: pg
-			.text("user_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-	},
-	(t) => [pg.index().on(t.userId)],
-);
-
-export const apikey = pg.pgTable(
-	"apikey",
-	{
-		id: pg
-			.text("id")
-			.notNull()
-			.primaryKey()
-			.$defaultFn(() => generateId()),
-		name: pg.text("name"),
-		start: pg.text("start"),
-		prefix: pg.text("prefix"),
-		key: pg.text("key").notNull(),
-		configId: pg.text("config_id").notNull().default("default"),
-		referenceId: pg
-			.text("reference_id")
-			.notNull()
-			.references(() => user.id, { onDelete: "cascade" }),
-		refillInterval: pg.integer("refill_interval"),
-		refillAmount: pg.integer("refill_amount"),
-		lastRefillAt: pg.timestamp("last_refill_at", { withTimezone: true }),
-		enabled: pg.boolean("enabled").notNull().default(true),
-		rateLimitEnabled: pg.boolean("rate_limit_enabled").notNull().default(false),
-		rateLimitTimeWindow: pg.integer("rate_limit_time_window").default(86400000),
-		rateLimitMax: pg.integer("rate_limit_max").default(10),
-		requestCount: pg.integer("request_count").notNull().default(0),
-		remaining: pg.integer("remaining"),
-		lastRequest: pg.timestamp("last_request", { withTimezone: true }),
-		expiresAt: pg.timestamp("expires_at", { withTimezone: true }),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.notNull()
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-		permissions: pg.text("permissions"),
-		metadata: pg.jsonb("metadata"),
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
 	},
 	(t) => [
-		pg.index().on(t.referenceId),
-		pg.index().on(t.key),
-		pg.index().on(t.configId),
-		pg.index().on(t.enabled, t.referenceId),
+		s.index("user_created_at_idx").on(asc(t.createdAt)),
+		s.uniqueIndex("user_email_lower_unique_idx").on(lower(t.email)),
 	],
 );
 
-export const jwks = pg.pgTable("jwks", {
-	id: pg
+export const session = s.sqliteTable(
+	"session",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		token: s.text("token").notNull().unique(),
+		ipAddress: s.text("ip_address"),
+		userAgent: s.text("user_agent"),
+		impersonatedBy: s.text("impersonated_by"),
+		userId: s
+			.text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [s.index("session_token_user_idx").on(t.token, t.userId), s.index("session_expires_at_idx").on(t.expiresAt)],
+);
+
+export const account = s.sqliteTable(
+	"account",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		accountId: s.text("account_id").notNull(),
+		providerId: s.text("provider_id").notNull().default("credential"),
+		userId: s
+			.text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		scope: s.text("scope"),
+		idToken: s.text("id_token"),
+		password: s.text("password"),
+		accessToken: s.text("access_token"),
+		refreshToken: s.text("refresh_token"),
+		accessTokenExpiresAt: s.integer("access_token_expires_at", { mode: "timestamp_ms" }),
+		refreshTokenExpiresAt: s.integer("refresh_token_expires_at", { mode: "timestamp_ms" }),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [s.index("account_user_id_idx").on(t.userId)],
+);
+
+export const verification = s.sqliteTable(
+	"verification",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		identifier: s.text("identifier").notNull().unique(),
+		value: s.text("value").notNull(),
+		expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [s.index("verification_identifier_idx").on(t.identifier)],
+);
+
+export const twoFactor = s.sqliteTable(
+	"two_factor",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		userId: s
+			.text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		secret: s.text("secret").notNull(),
+		backupCodes: s.text("backup_codes").notNull(),
+		verified: s.integer("verified", { mode: "boolean" }).notNull().default(true),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [s.index("two_factor_user_id_idx").on(t.userId), s.index("two_factor_secret_idx").on(t.secret)],
+);
+
+export const passkey = s.sqliteTable(
+	"passkey",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		name: s.text("name"),
+		aaguid: s.text("aaguid"),
+		publicKey: s.text("public_key").notNull(),
+		credentialID: s.text("credential_id").notNull(),
+		counter: s.integer("counter").notNull(),
+		deviceType: s.text("device_type").notNull(),
+		backedUp: s.integer("backed_up", { mode: "boolean" }).notNull().default(false),
+		transports: s.text("transports").notNull(),
+		userId: s
+			.text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+	},
+	(t) => [s.index("passkey_user_id_idx").on(t.userId)],
+);
+
+export const apikey = s.sqliteTable(
+	"apikey",
+	{
+		id: s
+			.text("id")
+			.notNull()
+			.primaryKey()
+			.$defaultFn(() => generateId()),
+		name: s.text("name"),
+		start: s.text("start"),
+		prefix: s.text("prefix"),
+		key: s.text("key").notNull(),
+		configId: s.text("config_id").notNull().default("default"),
+		referenceId: s
+			.text("reference_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		refillInterval: s.integer("refill_interval"),
+		refillAmount: s.integer("refill_amount"),
+		lastRefillAt: s.integer("last_refill_at", { mode: "timestamp_ms" }),
+		enabled: s.integer("enabled", { mode: "boolean" }).notNull().default(true),
+		rateLimitEnabled: s.integer("rate_limit_enabled", { mode: "boolean" }).notNull().default(false),
+		rateLimitTimeWindow: s.integer("rate_limit_time_window").default(86400000),
+		rateLimitMax: s.integer("rate_limit_max").default(10),
+		requestCount: s.integer("request_count").notNull().default(0),
+		remaining: s.integer("remaining"),
+		lastRequest: s.integer("last_request", { mode: "timestamp_ms" }),
+		expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }),
+		createdAt: s
+			.integer("created_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.notNull()
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+		permissions: s.text("permissions"),
+		metadata: s.text("metadata", { mode: "json" }),
+	},
+	(t) => [
+		s.index("apikey_reference_id_idx").on(t.referenceId),
+		s.index("apikey_key_idx").on(t.key),
+		s.index("apikey_config_id_idx").on(t.configId),
+		s.index("apikey_enabled_ref_idx").on(t.enabled, t.referenceId),
+	],
+);
+
+export const jwks = s.sqliteTable("jwks", {
+	id: s
 		.text("id")
 		.notNull()
 		.primaryKey()
 		.$defaultFn(() => generateId()),
-	publicKey: pg.text("public_key").notNull(),
-	privateKey: pg.text("private_key").notNull(),
-	createdAt: pg.timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-	expiresAt: pg.timestamp("expires_at", { withTimezone: true }),
+	publicKey: s.text("public_key").notNull(),
+	privateKey: s.text("private_key").notNull(),
+	createdAt: s
+		.integer("created_at", { mode: "timestamp_ms" })
+		.notNull()
+		.$defaultFn(() => new Date()),
+	expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }),
 });
 
-export const oauthClient = pg.pgTable(
+export const oauthClient = s.sqliteTable(
 	"oauth_client",
 	{
-		id: pg
+		id: s
 			.text("id")
 			.notNull()
 			.primaryKey()
 			.$defaultFn(() => generateId()),
-		clientId: pg.text("client_id").notNull().unique(),
-		clientSecret: pg.text("client_secret"),
-		disabled: pg.boolean("disabled").default(false),
-		skipConsent: pg.boolean("skip_consent"),
-		enableEndSession: pg.boolean("enable_end_session"),
-		subjectType: pg.text("subject_type"),
-		scopes: pg.text("scopes").array(),
-		userId: pg.text("user_id").references(() => user.id, { onDelete: "cascade" }),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
-		name: pg.text("name"),
-		uri: pg.text("uri"),
-		icon: pg.text("icon"),
-		contacts: pg.text("contacts").array(),
-		tos: pg.text("tos"),
-		policy: pg.text("policy"),
-		softwareId: pg.text("software_id"),
-		softwareVersion: pg.text("software_version"),
-		softwareStatement: pg.text("software_statement"),
-		redirectUris: pg.text("redirect_uris").array().notNull(),
-		postLogoutRedirectUris: pg.text("post_logout_redirect_uris").array(),
-		tokenEndpointAuthMethod: pg.text("token_endpoint_auth_method"),
-		grantTypes: pg.text("grant_types").array(),
-		responseTypes: pg.text("response_types").array(),
-		public: pg.boolean("public"),
-		type: pg.text("type"),
-		requirePKCE: pg.boolean("require_pkce"),
-		referenceId: pg.text("reference_id"),
-		metadata: pg.jsonb("metadata"),
+		clientId: s.text("client_id").notNull().unique(),
+		clientSecret: s.text("client_secret"),
+		disabled: s.integer("disabled", { mode: "boolean" }).default(false),
+		skipConsent: s.integer("skip_consent", { mode: "boolean" }),
+		enableEndSession: s.integer("enable_end_session", { mode: "boolean" }),
+		subjectType: s.text("subject_type"),
+		scopes: s.text("scopes", { mode: "json" }).$type<string[]>(),
+		userId: s.text("user_id").references(() => user.id, { onDelete: "cascade" }),
+		createdAt: s.integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
+		name: s.text("name"),
+		uri: s.text("uri"),
+		icon: s.text("icon"),
+		contacts: s.text("contacts", { mode: "json" }).$type<string[]>(),
+		tos: s.text("tos"),
+		policy: s.text("policy"),
+		softwareId: s.text("software_id"),
+		softwareVersion: s.text("software_version"),
+		softwareStatement: s.text("software_statement"),
+		redirectUris: s.text("redirect_uris", { mode: "json" }).notNull().$type<string[]>(),
+		postLogoutRedirectUris: s.text("post_logout_redirect_uris", { mode: "json" }).$type<string[]>(),
+		tokenEndpointAuthMethod: s.text("token_endpoint_auth_method"),
+		grantTypes: s.text("grant_types", { mode: "json" }).$type<string[]>(),
+		responseTypes: s.text("response_types", { mode: "json" }).$type<string[]>(),
+		public: s.integer("public", { mode: "boolean" }),
+		type: s.text("type"),
+		requirePKCE: s.integer("require_pkce", { mode: "boolean" }),
+		referenceId: s.text("reference_id"),
+		metadata: s.text("metadata", { mode: "json" }),
 	},
-	(t) => [pg.index().on(t.clientId)],
+	(t) => [s.index("oauth_client_client_id_idx").on(t.clientId)],
 );
 
-export const oauthRefreshToken = pg.pgTable(
+export const oauthRefreshToken = s.sqliteTable(
 	"oauth_refresh_token",
 	{
-		id: pg
+		id: s
 			.text("id")
 			.notNull()
 			.primaryKey()
 			.$defaultFn(() => generateId()),
-		token: pg.text("token").notNull(),
-		clientId: pg
+		token: s.text("token").notNull(),
+		clientId: s
 			.text("client_id")
 			.notNull()
 			.references(() => oauthClient.clientId, { onDelete: "cascade" }),
-		sessionId: pg.text("session_id").references(() => session.id, { onDelete: "set null" }),
-		userId: pg
+		sessionId: s.text("session_id").references(() => session.id, { onDelete: "set null" }),
+		userId: s
 			.text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		referenceId: pg.text("reference_id"),
-		expiresAt: pg.timestamp("expires_at", { withTimezone: true }),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).defaultNow(),
-		revoked: pg.timestamp("revoked", { withTimezone: true }),
-		authTime: pg.timestamp("auth_time", { withTimezone: true }),
-		scopes: pg.text("scopes").array().notNull(),
+		referenceId: s.text("reference_id"),
+		expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }),
+		createdAt: s.integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+		revoked: s.integer("revoked", { mode: "timestamp_ms" }),
+		authTime: s.integer("auth_time", { mode: "timestamp_ms" }),
+		scopes: s.text("scopes", { mode: "json" }).notNull().$type<string[]>(),
 	},
-	(t) => [pg.index().on(t.token)],
+	(t) => [s.index("oauth_refresh_token_token_idx").on(t.token)],
 );
 
-export const oauthAccessToken = pg.pgTable(
+export const oauthAccessToken = s.sqliteTable(
 	"oauth_access_token",
 	{
-		id: pg
+		id: s
 			.text("id")
 			.notNull()
 			.primaryKey()
 			.$defaultFn(() => generateId()),
-		token: pg.text("token").notNull().unique(),
-		clientId: pg
+		token: s.text("token").notNull().unique(),
+		clientId: s
 			.text("client_id")
 			.notNull()
 			.references(() => oauthClient.clientId, { onDelete: "cascade" }),
-		sessionId: pg.text("session_id").references(() => session.id, { onDelete: "set null" }),
-		userId: pg.text("user_id").references(() => user.id, { onDelete: "cascade" }),
-		referenceId: pg.text("reference_id"),
-		refreshId: pg.text("refresh_id").references(() => oauthRefreshToken.id, { onDelete: "cascade" }),
-		expiresAt: pg.timestamp("expires_at", { withTimezone: true }),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).defaultNow(),
-		scopes: pg.text("scopes").array().notNull(),
+		sessionId: s.text("session_id").references(() => session.id, { onDelete: "set null" }),
+		userId: s.text("user_id").references(() => user.id, { onDelete: "cascade" }),
+		referenceId: s.text("reference_id"),
+		refreshId: s.text("refresh_id").references(() => oauthRefreshToken.id, { onDelete: "cascade" }),
+		expiresAt: s.integer("expires_at", { mode: "timestamp_ms" }),
+		createdAt: s.integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+		scopes: s.text("scopes", { mode: "json" }).notNull().$type<string[]>(),
 	},
-	(t) => [pg.index().on(t.token)],
+	(t) => [s.index("oauth_access_token_token_idx").on(t.token)],
 );
 
-export const oauthConsent = pg.pgTable(
+export const oauthConsent = s.sqliteTable(
 	"oauth_consent",
 	{
-		id: pg
+		id: s
 			.text("id")
 			.notNull()
 			.primaryKey()
 			.$defaultFn(() => generateId()),
-		clientId: pg
+		clientId: s
 			.text("client_id")
 			.notNull()
 			.references(() => oauthClient.clientId, { onDelete: "cascade" }),
-		userId: pg.text("user_id").references(() => user.id, { onDelete: "cascade" }),
-		referenceId: pg.text("reference_id"),
-		scopes: pg.text("scopes").array().notNull(),
-		createdAt: pg.timestamp("created_at", { withTimezone: true }).defaultNow(),
-		updatedAt: pg
-			.timestamp("updated_at", { withTimezone: true })
-			.defaultNow()
-			.$onUpdate(() => /* @__PURE__ */ new Date()),
+		userId: s.text("user_id").references(() => user.id, { onDelete: "cascade" }),
+		referenceId: s.text("reference_id"),
+		scopes: s.text("scopes", { mode: "json" }).notNull().$type<string[]>(),
+		createdAt: s.integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()),
+		updatedAt: s
+			.integer("updated_at", { mode: "timestamp_ms" })
+			.$defaultFn(() => new Date())
+			.$onUpdate(() => new Date()),
 	},
-	(t) => [pg.index().on(t.userId, t.clientId)],
+	(t) => [s.index("oauth_consent_user_client_idx").on(t.userId, t.clientId)],
 );

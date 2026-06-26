@@ -4,6 +4,8 @@ import * as schema from "@reactive-resume/db/schema";
 import { jsonPatchOperationSchema } from "@reactive-resume/resume/patch";
 import { resumeDataSchema } from "@reactive-resume/schema/resume/data";
 
+const hasPasswordOutput = z.coerce.boolean().describe("Whether the resume has a password.");
+
 const resumeSchema = createSelectSchema(schema.resume, {
 	id: z.string().describe("The ID of the resume."),
 	name: z.string().trim().min(1).describe("The name of the resume."),
@@ -32,7 +34,9 @@ export const resumeDto = {
 
 	getById: {
 		input: resumeSchema.pick({ id: true }),
-		output: resumeSchema.omit({ password: true, userId: true, createdAt: true }).extend({ hasPassword: z.boolean() }),
+		output: resumeSchema
+			.omit({ password: true, userId: true, createdAt: true })
+			.extend({ hasPassword: hasPasswordOutput }),
 	},
 
 	getBySlug: {
@@ -63,7 +67,9 @@ export const resumeDto = {
 			.pick({ name: true, slug: true, tags: true, data: true, isPublic: true })
 			.partial()
 			.extend({ id: z.string() }),
-		output: resumeSchema.omit({ password: true, userId: true, createdAt: true }).extend({ hasPassword: z.boolean() }),
+		output: resumeSchema
+			.omit({ password: true, userId: true, createdAt: true })
+			.extend({ hasPassword: hasPasswordOutput }),
 	},
 
 	setLocked: {
@@ -93,7 +99,9 @@ export const resumeDto = {
 				.min(1)
 				.describe("An array of JSON Patch (RFC 6902) operations to apply to the resume data."),
 		}),
-		output: resumeSchema.omit({ password: true, userId: true, createdAt: true }).extend({ hasPassword: z.boolean() }),
+		output: resumeSchema
+			.omit({ password: true, userId: true, createdAt: true })
+			.extend({ hasPassword: hasPasswordOutput }),
 	},
 
 	duplicate: {

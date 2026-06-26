@@ -1,0 +1,35 @@
+$ tauri dev
+     Running BeforeDevCommand (`mkdir -p ../apps/server/dist && pnpm --filter web dev`)
+$ vite dev
+        Warn Waiting for your frontend dev server to start on http://localhost:3000/...
+
+  VITE v8.0.16  ready in 2248 ms
+
+  ➜  Local:   http://localhost:3000/
+  ➜  Network: http://192.168.1.104:3000/
+  ➜  Network: http://192.168.10.81:3000/
+     Running DevCommand (`cargo  run --no-default-features --color always --`)
+        Info Watching /home/adachi/Documents/reactive-resume/src-tauri for changes...
+[1m[92m   Compiling[0m reactive-resume v5.1.9 (/home/adachi/Documents/reactive-resume/src-tauri)
+[1m[96m    Building[0m [=======================> ] 440/443: reactive-resume(build)      [1m[96m    Building[0m [=======================> ] 441/443: reactive-resume             10:03:15 AM [vite] http proxy error: /api/auth/get-session
+Error: connect ECONNREFUSED 127.0.0.1:3001
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[1m[96m    Building[0m [=======================> ] 442/443: reactive-resume(bin)        10:03:16 AM [vite] http proxy error: /api/rpc/flags/get
+Error: connect ECONNREFUSED 127.0.0.1:3001
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+10:03:17 AM [vite] http proxy error: /api/auth/get-session
+Error: connect ECONNREFUSED 127.0.0.1:3001
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[K[1m[92m    Finished[0m ]8;;https://doc.rust-lang.org/cargo/reference/profiles.html#default-profiles\`dev` profile [unoptimized + debuginfo]]8;;\ target(s) in 22.92s
+[1m[92m     Running[0m `target/debug/reactive-resume`
+10:03:28 AM [vite] http proxy error: /api/auth/get-session
+Error: connect ECONNREFUSED 127.0.0.1:3001
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1637:16)
+[server:err] serveStatic: root path '/home/adachi/Documents/reactive-resume/apps/web/dist' is not found, are you sure it's correct?
+
+[server] Running database migrations...
+
+[server] Database migrations completed
+
+[server] 🚀 Up and running on http://localhost:3001
+

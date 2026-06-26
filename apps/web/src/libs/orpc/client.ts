@@ -5,8 +5,11 @@ import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 
+import { apiUrl, isTauri } from "../is-tauri";
+
 const getRpcUrl = () => {
 	if (typeof window === "undefined") return "http://localhost:3000/api/rpc";
+	if (isTauri()) return apiUrl("/api/rpc");
 	return `${window.location.origin}/api/rpc`;
 };
 

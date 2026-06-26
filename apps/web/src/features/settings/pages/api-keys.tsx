@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { BookOpenIcon, KeyIcon, LinkSimpleIcon, PlusIcon, TrashSimpleIcon } from "@phosphor-icons/react";
+import { BookOpenIcon, KeyIcon, PlusIcon, TrashSimpleIcon } from "@phosphor-icons/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, m } from "motion/react";
 import { toast } from "sonner";
@@ -84,21 +84,10 @@ export function ApiKeysSettingsPage() {
 
 					<p className="text-muted-foreground leading-relaxed">
 						<Trans>
-							Explore the API documentation to learn how to integrate Reactive Resume with your applications. Find
-							detailed endpoints, request examples, and authentication methods.
+							Explore the API documentation to learn how to integrate MonCV with your applications. Find detailed
+							endpoints, request examples, and authentication methods.
 						</Trans>
 					</p>
-
-					<Button
-						variant="link"
-						nativeButton={false}
-						render={
-							<a href="https://docs.rxresu.me/api-reference" target="_blank" rel="noopener noreferrer">
-								<LinkSimpleIcon />
-								<Trans>API Reference</Trans>
-							</a>
-						}
-					/>
 				</div>
 			</div>
 

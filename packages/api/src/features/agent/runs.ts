@@ -18,7 +18,8 @@ export async function claimActiveAgentRun(
 				isNull(schema.agentThread.activeRunId),
 			),
 		)
-		.returning({ id: schema.agentThread.id });
+		.returning({ id: schema.agentThread.id })
+		.all();
 
 	return claimed.length === 1;
 }
@@ -39,5 +40,6 @@ export async function clearActiveAgentRunIfCurrent(
 					? isNull(schema.agentThread.activeStreamId)
 					: eq(schema.agentThread.activeStreamId, input.streamId),
 			),
-		);
+		)
+		.run();
 }

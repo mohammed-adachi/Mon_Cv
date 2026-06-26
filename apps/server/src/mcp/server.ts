@@ -3,9 +3,19 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { onError } from "@orpc/client";
 import { createRouterClient } from "@orpc/server";
 import router from "@reactive-resume/api/routers";
-import { MCP_TOOL_NAME, registerPrompts, registerResources, registerTools } from "@reactive-resume/mcp";
+import { MCP_TOOL_NAME, registerPrompts, registerResources } from "@reactive-resume/mcp";
 import { appVersion } from "../app-version";
 import { getRequestLocale } from "../rpc/locale";
+
+let _registerTools: typeof import("@reactive-resume/mcp/tools")["registerTools"] | undefined;
+
+async function getRegisterTools() {
+	if (!_registerTools) {
+		const mod = await import("@reactive-resume/mcp/tools");
+		_registerTools = mod.registerTools;
+	}
+	return _registerTools;
+}
 
 function createRequestClient(request: Request): RouterClient<typeof router> {
 	return createRouterClient(router, {
@@ -27,18 +37,18 @@ export async function createMcpServer(request: Request) {
 		{
 			name: "reactive-resume",
 			version: appVersion,
-			title: "Reactive Resume",
-			websiteUrl: "https://rxresu.me",
+			title: "MonCV",
+			websiteUrl: "http://localhost:3000",
 			description:
-				"Reactive Resume is a free and open-source resume builder. Use this MCP server to interact with your resume using an LLM of your choice.",
+				"MonCV is a free and open-source resume builder. Use this MCP server to interact with your resume using an LLM of your choice.",
 			icons: [
 				{
-					src: "https://rxresu.me/icon/light.svg",
+					src: "http://localhost:3000/icon/light.svg",
 					mimeType: "image/svg+xml",
 					theme: "light",
 				},
 				{
-					src: "https://rxresu.me/icon/dark.svg",
+					src: "http://localhost:3000/icon/dark.svg",
 					mimeType: "image/svg+xml",
 					theme: "dark",
 				},
@@ -46,7 +56,7 @@ export async function createMcpServer(request: Request) {
 		},
 		{
 			instructions: [
-				"You are connected to Reactive Resume over MCP.",
+				"You are connected to MonCV over MCP.",
 				"Authenticate with OAuth (recommended) or an API key (`x-api-key`).",
 				`Discover resume IDs with \`${MCP_TOOL_NAME.listResumes}\` (not \`resources/list\`).`,
 				`List distinct tags with \`${MCP_TOOL_NAME.listResumeTags}\`.`,
@@ -61,7 +71,10 @@ export async function createMcpServer(request: Request) {
 
 	const client = createRequestClient(request);
 	registerResources(server, client);
+
+	const registerTools = await getRegisterTools();
 	registerTools(server, client, request.headers);
+
 	registerPrompts(server);
 
 	return server;

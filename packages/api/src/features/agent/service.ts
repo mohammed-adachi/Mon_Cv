@@ -369,7 +369,8 @@ async function getUnlinkedMessageAttachments(input: { ids: unknown; threadId: st
 				inArray(schema.agentAttachment.id, ids),
 				isNull(schema.agentAttachment.messageId),
 			),
-		);
+		)
+		.all();
 
 	if (attachments.length !== ids.length) {
 		throw new ORPCError("BAD_REQUEST", {
@@ -410,7 +411,8 @@ async function linkAttachmentsToMessage(input: {
 				isNull(schema.agentAttachment.messageId),
 			),
 		)
-		.returning({ id: schema.agentAttachment.id });
+		.returning({ id: schema.agentAttachment.id })
+		.all();
 
 	if (linked.length !== ids.length) {
 		throw new ORPCError("CONFLICT", { message: "One or more attachments were already linked to another message." });
@@ -458,7 +460,8 @@ async function getExistingResumeSlugs(userId: string) {
 	const rows = await db
 		.select({ slug: schema.resume.slug })
 		.from(schema.resume)
-		.where(eq(schema.resume.userId, userId));
+		.where(eq(schema.resume.userId, userId))
+		.all();
 	return new Set(rows.map((row) => row.slug));
 }
 
@@ -506,7 +509,8 @@ async function getThread(input: { id: string; userId: string }) {
 				isNull(schema.agentThread.deletedAt),
 			),
 		)
-		.limit(1);
+		.limit(1)
+		.all();
 
 	if (!thread) throw new ORPCError("NOT_FOUND");
 
@@ -517,7 +521,8 @@ async function getNextMessageSequence(threadId: string) {
 	const [row] = await db
 		.select({ maxSequence: max(schema.agentMessage.sequence) })
 		.from(schema.agentMessage)
-		.where(eq(schema.agentMessage.threadId, threadId));
+		.where(eq(schema.agentMessage.threadId, threadId))
+		.all();
 
 	return (row?.maxSequence ?? -1) + 1;
 }
@@ -540,12 +545,14 @@ async function persistMessage(input: {
 			sequence,
 			uiMessage: input.message as unknown as Record<string, unknown>,
 		})
-		.returning();
+		.returning()
+		.all();
 
 	await db
 		.update(schema.agentThread)
 		.set({ lastMessageAt: new Date() })
-		.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)));
+		.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)))
+		.run();
 
 	return message;
 }
@@ -571,12 +578,14 @@ async function updateAssistantToolResultMessage(input: { userId: string; threadI
 				eq(schema.agentMessage.threadId, input.threadId),
 				eq(schema.agentMessage.userId, input.userId),
 			),
-		);
+		)
+		.run();
 
 	await db
 		.update(schema.agentThread)
 		.set({ lastMessageAt: new Date() })
-		.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)));
+		.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)))
+		.run();
 
 	return mergedMessage;
 }
@@ -586,7 +595,6 @@ async function repairLegacyAskUserQuestionAnswers(
 	input: { threadId: string; userId: string },
 ) {
 	const nextRows = [...rows];
-	const updates: Promise<unknown>[] = [];
 
 	for (let index = 0; index < nextRows.length - 1; index++) {
 		const assistantRow = nextRows[index];
@@ -605,24 +613,20 @@ async function repairLegacyAskUserQuestionAnswers(
 			uiMessage: mergedMessage as unknown as AgentMessageRecord["uiMessage"],
 		};
 
-		updates.push(
-			db
-				.update(schema.agentMessage)
-				.set({
-					status: "completed",
-					uiMessage: mergedMessage as unknown as Record<string, unknown>,
-				})
-				.where(
-					and(
-						eq(schema.agentMessage.id, assistantRow.id),
-						eq(schema.agentMessage.threadId, input.threadId),
-						eq(schema.agentMessage.userId, input.userId),
-					),
+		db.update(schema.agentMessage)
+			.set({
+				status: "completed",
+				uiMessage: mergedMessage as unknown as Record<string, unknown>,
+			})
+			.where(
+				and(
+					eq(schema.agentMessage.id, assistantRow.id),
+					eq(schema.agentMessage.threadId, input.threadId),
+					eq(schema.agentMessage.userId, input.userId),
 				),
-		);
+			)
+			.run();
 	}
-
-	await Promise.all(updates);
 
 	return nextRows;
 }
@@ -666,7 +670,8 @@ async function listThreadMessages(input: { threadId: string; userId: string }) {
 		.select()
 		.from(schema.agentMessage)
 		.where(and(eq(schema.agentMessage.threadId, input.threadId), eq(schema.agentMessage.userId, input.userId)))
-		.orderBy(asc(schema.agentMessage.sequence));
+		.orderBy(asc(schema.agentMessage.sequence))
+		.all();
 }
 
 async function readAttachment(input: { id: string; threadId: string; userId: string }) {
@@ -680,7 +685,8 @@ async function readAttachment(input: { id: string; threadId: string; userId: str
 				eq(schema.agentAttachment.userId, input.userId),
 			),
 		)
-		.limit(1);
+		.limit(1)
+		.all();
 
 	if (!attachment) throw new Error("ATTACHMENT_NOT_FOUND");
 
@@ -718,14 +724,14 @@ async function applyResumePatch(input: {
 	const before = await resumeService.getById({ id: input.resumeId, userId: input.userId });
 	const snapshotData = cloneResumeData(before.data);
 
-	const { action, patched } = await db.transaction(async (tx) => {
-		const patched = await resumeService.patchInTransaction(tx, {
+	const { action, patched } = db.transaction((tx) => {
+		const patched = resumeService.patchInTransaction(tx, {
 			id: input.resumeId,
 			userId: input.userId,
 			operations: input.operations,
 		});
 
-		const [action] = await tx
+		const [action] = tx
 			.insert(schema.agentAction)
 			.values({
 				userId: input.userId,
@@ -740,7 +746,8 @@ async function applyResumePatch(input: {
 				baseUpdatedAt: before.updatedAt,
 				appliedUpdatedAt: patched.updatedAt,
 			})
-			.returning();
+			.returning()
+			.all();
 
 		if (!action) throw new Error("AGENT_ACTION_CREATE_FAILED");
 
@@ -847,7 +854,8 @@ export const agentService = {
 				.leftJoin(schema.resume, eq(schema.agentThread.workingResumeId, schema.resume.id))
 				.leftJoin(schema.aiProvider, eq(schema.agentThread.aiProviderId, schema.aiProvider.id))
 				.where(and(eq(schema.agentThread.userId, input.userId), isNull(schema.agentThread.deletedAt)))
-				.orderBy(desc(schema.agentThread.lastMessageAt));
+				.orderBy(desc(schema.agentThread.lastMessageAt))
+				.all();
 
 			return rows.map(toThreadSummary);
 		},
@@ -871,7 +879,8 @@ export const agentService = {
 					workingResumeId: working.id,
 					title: "New thread",
 				})
-				.returning();
+				.returning()
+				.all();
 
 			if (!thread) throw new Error("AGENT_THREAD_CREATE_FAILED");
 
@@ -892,12 +901,14 @@ export const agentService = {
 					.select()
 					.from(schema.agentAction)
 					.where(and(eq(schema.agentAction.threadId, input.id), eq(schema.agentAction.userId, input.userId)))
-					.orderBy(desc(schema.agentAction.createdAt)),
+					.orderBy(desc(schema.agentAction.createdAt))
+					.all(),
 				db
 					.select()
 					.from(schema.agentAttachment)
 					.where(and(eq(schema.agentAttachment.threadId, input.id), eq(schema.agentAttachment.userId, input.userId)))
-					.orderBy(asc(schema.agentAttachment.createdAt)),
+					.orderBy(asc(schema.agentAttachment.createdAt))
+					.all(),
 				thread.workingResumeId
 					? resumeService.getById({ id: thread.workingResumeId, userId: input.userId }).catch(() => null)
 					: null,
@@ -938,7 +949,8 @@ export const agentService = {
 			await db
 				.update(schema.agentThread)
 				.set({ status: "archived", archivedAt: new Date() })
-				.where(and(eq(schema.agentThread.id, input.id), eq(schema.agentThread.userId, input.userId)));
+				.where(and(eq(schema.agentThread.id, input.id), eq(schema.agentThread.userId, input.userId)))
+				.run();
 		},
 
 		delete: async (input: { id: string; userId: string }) => {
@@ -947,11 +959,12 @@ export const agentService = {
 			await getThread({ id: input.id, userId: input.userId });
 
 			await Promise.all([
-				db.delete(schema.agentAttachment).where(eq(schema.agentAttachment.threadId, input.id)),
+				db.delete(schema.agentAttachment).where(eq(schema.agentAttachment.threadId, input.id)).run(),
 				db
 					.update(schema.agentThread)
 					.set({ status: "deleted", deletedAt: new Date() })
-					.where(and(eq(schema.agentThread.id, input.id), eq(schema.agentThread.userId, input.userId))),
+					.where(and(eq(schema.agentThread.id, input.id), eq(schema.agentThread.userId, input.userId)))
+					.run(),
 			]);
 
 			try {
@@ -1040,13 +1053,15 @@ export const agentService = {
 					const [messageCount] = await db
 						.select({ total: count() })
 						.from(schema.agentMessage)
-						.where(eq(schema.agentMessage.threadId, input.threadId));
+						.where(eq(schema.agentMessage.threadId, input.threadId))
+						.all();
 
 					if ((messageCount?.total ?? 0) === 1) {
 						await db
 							.update(schema.agentThread)
 							.set({ title: buildThreadTitle(userMessage, thread.title) })
-							.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)));
+							.where(and(eq(schema.agentThread.id, input.threadId), eq(schema.agentThread.userId, input.userId)))
+							.run();
 					}
 				}
 
@@ -1188,13 +1203,15 @@ export const agentService = {
 					.from(schema.agentAttachment)
 					.where(
 						and(eq(schema.agentAttachment.threadId, input.threadId), eq(schema.agentAttachment.userId, input.userId)),
-					),
+					)
+					.all(),
 				db
 					.select({ total: count() })
 					.from(schema.agentAttachment)
 					.where(
 						and(eq(schema.agentAttachment.threadId, input.threadId), eq(schema.agentAttachment.userId, input.userId)),
-					),
+					)
+					.all(),
 			]);
 
 			if ((attachmentCount?.total ?? 0) >= MAX_ATTACHMENTS_PER_MESSAGE) throw new ORPCError("BAD_REQUEST");
@@ -1219,7 +1236,8 @@ export const agentService = {
 					mediaType,
 					size: input.data.byteLength,
 				})
-				.returning();
+				.returning()
+				.all();
 
 			if (!attachment) throw new Error("AGENT_ATTACHMENT_CREATE_FAILED");
 
@@ -1233,14 +1251,16 @@ export const agentService = {
 				.select()
 				.from(schema.agentAttachment)
 				.where(and(eq(schema.agentAttachment.id, input.id), eq(schema.agentAttachment.userId, input.userId)))
-				.limit(1);
+				.limit(1)
+				.all();
 
 			if (!attachment) return;
 
 			await getStorageService().delete(attachment.storageKey);
 			await db
 				.delete(schema.agentAttachment)
-				.where(and(eq(schema.agentAttachment.id, input.id), eq(schema.agentAttachment.userId, input.userId)));
+				.where(and(eq(schema.agentAttachment.id, input.id), eq(schema.agentAttachment.userId, input.userId)))
+				.run();
 		},
 	},
 
@@ -1252,7 +1272,8 @@ export const agentService = {
 				.select()
 				.from(schema.agentAction)
 				.where(and(eq(schema.agentAction.id, input.id), eq(schema.agentAction.userId, input.userId)))
-				.limit(1);
+				.limit(1)
+				.all();
 
 			if (!action) throw new ORPCError("NOT_FOUND");
 			if (action.status !== "applied") return toAction(action);
@@ -1279,15 +1300,16 @@ export const agentService = {
 					),
 				)
 				.orderBy(desc(schema.agentAction.appliedUpdatedAt))
-				.limit(1);
+				.limit(1)
+				.all();
 
 			if (!latestAction) {
 				throw new ORPCError("BAD_REQUEST", { message: "This patch is no longer applied." });
 			}
 
 			try {
-				const { updated, restored } = await db.transaction(async (tx) => {
-					const restored = await resumeService.patchInTransaction(tx, {
+				const { updated, restored } = db.transaction((tx) => {
+					const restored = resumeService.patchInTransaction(tx, {
 						id: resumeId,
 						userId: input.userId,
 						operations: [{ op: "replace", path: "", value: cloneResumeData(snapshotData) }],
@@ -1295,7 +1317,7 @@ export const agentService = {
 					});
 
 					const rolledBackAt = new Date();
-					const updatedActions = await tx
+					const updatedActions = tx
 						.update(schema.agentAction)
 						.set({
 							status: "rolled_back",
@@ -1313,7 +1335,8 @@ export const agentService = {
 								gte(schema.agentAction.appliedUpdatedAt, action.appliedUpdatedAt),
 							),
 						)
-						.returning();
+						.returning()
+						.all();
 
 					const updated = updatedActions.find((row) => row.id === action.id);
 					if (!updated) throw new ORPCError("NOT_FOUND");
@@ -1333,7 +1356,8 @@ export const agentService = {
 						.update(schema.agentAction)
 						.set({ status: "conflicted", revertMessage: ROLLBACK_CONFLICT_MESSAGE })
 						.where(and(eq(schema.agentAction.id, input.id), eq(schema.agentAction.userId, input.userId)))
-						.returning();
+						.returning()
+						.all();
 
 					if (!updated) throw new ORPCError("NOT_FOUND");
 

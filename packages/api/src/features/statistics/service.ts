@@ -73,7 +73,7 @@ const getCachedCount = async (
 };
 
 const getCountFromDatabase = async (table: typeof schema.user | typeof schema.resume): Promise<number | null> => {
-	const [result] = await db.select({ count: count() }).from(table);
+	const [result] = await db.select({ count: count() }).from(table).all();
 	if (!result) return null;
 	return result.count;
 };

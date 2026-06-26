@@ -11,10 +11,10 @@
 	"devDependencies": {
 		"@reactive-resume/config": "workspace:*",
 		"@reactive-resume/env": "workspace:*",
-		"@types/pg": "^8.20.0",
+		"@types/better-sqlite3": "^7.6.8",
 		"@typescript/native-preview": "7.0.0-dev.20260617.2",
+		"better-sqlite3": "^11.0.0",
 		"drizzle-orm": "1.0.0-rc.3",
-		"pg": "^8.21.0",
 		"tsx": "^4.22.4"
 	}
 }

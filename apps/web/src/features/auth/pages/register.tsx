@@ -12,7 +12,6 @@ import { FormControl, FormItem, FormLabel, FormMessage } from "@reactive-resume/
 import { Input } from "@reactive-resume/ui/components/input";
 import { authClient } from "@/libs/auth/client";
 import { useAppForm } from "@/libs/tanstack-form";
-import { SocialAuth } from "../components/social-auth";
 
 const formSchema = z.object({
 	name: z.string().min(3).max(64),
@@ -241,8 +240,6 @@ export function RegisterPage({ disableEmailAuth }: Props) {
 					</Button>
 				</form>
 			)}
-
-			<SocialAuth requestSignUp />
 		</>
 	);
 }

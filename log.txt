@@ -1,0 +1,121 @@
+adachi@adachi-Latitude-7480:~/Documents/reactive-resume$ src-tauri/target/release/moncv 
+[tauri] server ready after ~6s
+[server] Running database migrations...
+
+[server] Database migrations completed
+
+[server] Validating local storage path: /home/adachi/.local/share/moncv/data/uploads
+
+[server] 🚀 Up and running on http://localhost:3001
+
+[server:err] 2026-06-26T13:33:24.203Z WARN [Better Auth]: Rate limiting could not determine a client IP and is falling back to a single shared per-path bucket. Ensure your runtime forwards a trusted client IP header and configure `advanced.ipAddress.ipAddressHeaders` if needed.
+
+[server:err] [oRPC Server] ORPCError: Unauthorized
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1788:27
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:30
+
+[server:err]     at runWithSpan (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+shared@1.14.6_@opentelemetry+api@1.9.1/node_modules/@orpc/shared/dist/index.mjs:127:12)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:32)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:222:29)
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1782:9
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:24
+
+[server:err]     at async next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:26)
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:111:22
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.ZxHCEN1h.mjs:82:34 {
+
+[server:err]   defined: false,
+
+[server:err]   code: 'UNAUTHORIZED',
+
+[server:err]   status: 401,
+
+[server:err]   data: undefined
+
+[server:err] }
+
+[server:err] [oRPC Server] ORPCError: Unauthorized
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1788:27
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:30
+
+[server:err]     at runWithSpan (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+shared@1.14.6_@opentelemetry+api@1.9.1/node_modules/@orpc/shared/dist/index.mjs:127:12)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:32)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:222:29)
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1782:9
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:24
+
+[server:err]     at async next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:26)
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:111:22
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.ZxHCEN1h.mjs:82:34 {
+
+[server:err]   defined: false,
+
+[server:err]   code: 'UNAUTHORIZED',
+
+[server:err]   status: 401,
+
+[server:err]   data: undefined
+
+[server:err] }
+
+[server:err] [oRPC Server] ORPCError: Unauthorized
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1788:27
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:30
+
+[server:err]     at runWithSpan (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+shared@1.14.6_@opentelemetry+api@1.9.1/node_modules/@orpc/shared/dist/index.mjs:127:12)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:32)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:222:29)
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1782:9
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:24
+
+[server:err]     at async next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:26)
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:111:22
+
+[server:err]     at async file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.ZxHCEN1h.mjs:82:34 {
+
+[server:err]   defined: false,
+
+[server:err]   code: 'UNAUTHORIZED',
+
+[server:err]   status: 401,
+
+[server:err]   data: undefined
+
+[server:err] }
+
+[server:err] [oRPC Server] ORPCError: Unauthorized
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1788:27
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:216:30
+
+[server:err]     at runWithSpan (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+shared@1.14.6_@opentelemetry+api@1.9.1/node_modules/@orpc/shared/dist/index.mjs:127:12)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:211:32)
+
+[server:err]     at next (file:///home/adachi/Documents/reactive-resume/apps/server/dist/node_modules/.pnpm/@orpc+server@1.14.6_@opentelemetry+api@1.9.1_ws@8.21.0/node_modules/@orpc/server/dist/shared/server.DEBcqOjg.mjs:222:29)
+
+[server:err]     at file:///home/adachi/Documents/reactive-resume/apps/server/dist/locale-C7h-gx6Z.mjs:1782:9

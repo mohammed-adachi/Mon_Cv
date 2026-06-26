@@ -31,8 +31,10 @@ function readStream(stream: ReadableStream<string>) {
 }
 
 function createRunStateDb(returningRows: unknown[] = []) {
-	const returning = vi.fn(async () => returningRows);
-	const where = vi.fn(() => ({ returning }));
+	const all = vi.fn(() => returningRows);
+	const returning = vi.fn(() => ({ all }));
+	const run = vi.fn();
+	const where = vi.fn(() => ({ returning, run }));
 	const set = vi.fn(() => ({ where }));
 	const update = vi.fn(() => ({ set }));
 
@@ -42,6 +44,8 @@ function createRunStateDb(returningRows: unknown[] = []) {
 		set,
 		update,
 		where,
+		all,
+		run,
 	};
 }
 

@@ -38,7 +38,7 @@ export const authService = {
 		}
 
 		try {
-			await db.delete(schema.user).where(eq(schema.user.id, input.userId));
+			await db.delete(schema.user).where(eq(schema.user.id, input.userId)).run();
 		} catch (err) {
 			console.error("Failed to delete user record:", err);
 

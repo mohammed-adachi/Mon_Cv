@@ -1,4 +1,19 @@
-import { createResumePdfDownload, verifyResumePdfDownloadToken } from "@reactive-resume/api/features/resume/export";
+import type {
+	createResumePdfDownload,
+	verifyResumePdfDownloadToken,
+} from "@reactive-resume/api/features/resume/export";
+
+type PdfExport = {
+	createResumePdfDownload: typeof createResumePdfDownload;
+	verifyResumePdfDownloadToken: typeof verifyResumePdfDownloadToken;
+};
+
+let _export: PdfExport | undefined;
+
+async function getPdfExport(): Promise<PdfExport> {
+	if (!_export) _export = await import("@reactive-resume/api/features/resume/export");
+	return _export;
+}
 
 function unauthorizedResponse() {
 	return new Response("Unauthorized", {
@@ -24,6 +39,7 @@ function errorStatus(error: unknown) {
 }
 
 export async function handleResumePdfDownload(request: Request, id: string) {
+	const { createResumePdfDownload, verifyResumePdfDownloadToken } = await getPdfExport();
 	const token = new URL(request.url).searchParams.get("token");
 	if (!token) return unauthorizedResponse();
 

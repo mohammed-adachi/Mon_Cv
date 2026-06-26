@@ -91,11 +91,11 @@ const getAuthConfig = () => {
 	}
 
 	return betterAuth({
-		appName: "Reactive Resume",
+		appName: "MonCV",
 		baseURL: authBaseUrl,
 		secret: env.AUTH_SECRET,
 
-		database: drizzleAdapter(db, { schema, provider: "pg" }),
+		database: drizzleAdapter(db, { schema, provider: "sqlite" }),
 
 		telemetry: { enabled: false },
 		trustedOrigins: TRUSTED_ORIGINS,
@@ -234,7 +234,7 @@ const getAuthConfig = () => {
 			admin(),
 			passkey(),
 			genericOAuth({ config: authConfigs }),
-			twoFactor({ issuer: "Reactive Resume" }),
+			twoFactor({ issuer: "MonCV" }),
 			apiKey({
 				enableSessionForAPIKeys: true,
 				rateLimit: {

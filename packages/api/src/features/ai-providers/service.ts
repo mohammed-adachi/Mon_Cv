@@ -87,7 +87,7 @@ function normalizeBaseUrl(input: { provider: AIProvider; baseURL?: string | null
 }
 
 function orderByLastUsedAtDescNullsLast() {
-	return desc(sql<Date>`coalesce(${schema.aiProvider.lastUsedAt}, '1970-01-01T00:00:00.000Z'::timestamptz)`);
+	return desc(sql<Date>`coalesce(${schema.aiProvider.lastUsedAt}, '1970-01-01T00:00:00.000Z')`);
 }
 
 async function getOwnedProvider(input: { id: string; userId: string }) {
@@ -95,7 +95,8 @@ async function getOwnedProvider(input: { id: string; userId: string }) {
 		.select()
 		.from(schema.aiProvider)
 		.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
-		.limit(1);
+		.limit(1)
+		.all();
 
 	if (!provider) throw new ORPCError("NOT_FOUND");
 
@@ -110,7 +111,8 @@ export const aiProvidersService = {
 			.select()
 			.from(schema.aiProvider)
 			.where(eq(schema.aiProvider.userId, input.userId))
-			.orderBy(orderByLastUsedAtDescNullsLast(), asc(schema.aiProvider.createdAt));
+			.orderBy(orderByLastUsedAtDescNullsLast(), asc(schema.aiProvider.createdAt))
+			.all();
 
 		return providers.map(toResponse);
 	},
@@ -144,7 +146,8 @@ export const aiProvidersService = {
 				),
 			)
 			.orderBy(orderByLastUsedAtDescNullsLast(), asc(schema.aiProvider.createdAt))
-			.limit(1);
+			.limit(1)
+			.all();
 
 		return provider
 			? {
@@ -169,7 +172,8 @@ export const aiProvidersService = {
 				baseUrl: normalizeBaseUrl(input),
 				...encrypted,
 			})
-			.returning();
+			.returning()
+			.all();
 
 		if (!provider) throw new Error("AI_PROVIDER_CREATE_FAILED");
 
@@ -207,7 +211,8 @@ export const aiProvidersService = {
 				...encrypted,
 			})
 			.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
-			.returning();
+			.returning()
+			.all();
 
 		if (!updated) throw new ORPCError("NOT_FOUND");
 		return toResponse(updated);
@@ -218,7 +223,8 @@ export const aiProvidersService = {
 
 		await db
 			.delete(schema.aiProvider)
-			.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)));
+			.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
+			.run();
 	},
 
 	test: async (input: { id: string; userId: string }) => {
@@ -245,7 +251,8 @@ export const aiProvidersService = {
 					lastTestedAt: new Date(),
 				})
 				.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
-				.returning();
+				.returning()
+				.all();
 
 			if (!updated) throw new ORPCError("NOT_FOUND");
 			return toResponse(updated);
@@ -259,7 +266,8 @@ export const aiProvidersService = {
 					lastTestedAt: new Date(),
 				})
 				.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
-				.returning();
+				.returning()
+				.all();
 
 			if (!updated) throw error;
 			throw error;
@@ -270,6 +278,7 @@ export const aiProvidersService = {
 		await db
 			.update(schema.aiProvider)
 			.set({ lastUsedAt: new Date() })
-			.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)));
+			.where(and(eq(schema.aiProvider.id, input.id), eq(schema.aiProvider.userId, input.userId)))
+			.run();
 	},
 };

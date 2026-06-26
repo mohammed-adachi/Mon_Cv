@@ -6,7 +6,7 @@ const dbMock = {
 	insert: vi.fn(),
 	update: vi.fn(),
 	delete: vi.fn(),
-	transaction: vi.fn(async <T>(callback: (tx: typeof dbMock) => Promise<T>) => callback(dbMock)),
+	transaction: vi.fn(<T>(callback: (tx: typeof dbMock) => T) => callback(dbMock)),
 };
 
 const clearActiveAgentRunIfCurrentMock = vi.fn();
@@ -131,7 +131,27 @@ vi.mock("@orpc/server", () => ({ streamToEventIterator: vi.fn() }));
 
 beforeEach(() => {
 	for (const mock of Object.values(dbMock)) mock.mockReset();
-	dbMock.transaction.mockImplementation(async <T>(callback: (tx: typeof dbMock) => Promise<T>) => callback(dbMock));
+	dbMock.transaction.mockImplementation(<T>(callback: (tx: typeof dbMock) => T) => callback(dbMock));
+	dbMock.insert.mockReturnValue({
+		values: vi.fn(() => ({
+			returning: vi.fn(() => ({ all: vi.fn(() => []), get: vi.fn(() => undefined), run: vi.fn() })),
+			run: vi.fn(),
+		})),
+	});
+	dbMock.update.mockReturnValue({
+		set: vi.fn(() => ({
+			where: vi.fn(() => ({
+				returning: vi.fn(() => ({ all: vi.fn(() => []), get: vi.fn(() => undefined) })),
+				run: vi.fn(),
+			})),
+		})),
+	});
+	dbMock.delete.mockReturnValue({
+		where: vi.fn(() => ({
+			returning: vi.fn(() => ({ all: vi.fn(() => []), get: vi.fn(() => undefined) })),
+			run: vi.fn(),
+		})),
+	});
 	clearActiveAgentRunIfCurrentMock.mockReset();
 	claimActiveAgentRunMock.mockReset();
 	for (const mock of Object.values(storageServiceMock)) mock.mockReset();
@@ -187,27 +207,27 @@ function buildAttachment(overrides: Record<string, unknown> = {}) {
 }
 
 function selectLimitResult(rows: unknown[]) {
-	const limit = vi.fn(async () => rows);
+	const limit = vi.fn(() => ({ all: vi.fn(() => rows) }));
 	const where = vi.fn(() => ({ limit }));
 	const from = vi.fn(() => ({ where }));
 	return { from };
 }
 
 function selectWhereResult(rows: unknown[]) {
-	const where = vi.fn(async () => rows);
+	const where = vi.fn(() => ({ all: vi.fn(() => rows) }));
 	const from = vi.fn(() => ({ where }));
 	return { from };
 }
 
 function selectOrderByResult(rows: unknown[]) {
-	const orderBy = vi.fn(async () => rows);
+	const orderBy = vi.fn(() => ({ all: vi.fn(() => rows) }));
 	const where = vi.fn(() => ({ orderBy }));
 	const from = vi.fn(() => ({ where }));
 	return { from };
 }
 
 function selectWhereOrderByLimitResult(rows: unknown[]) {
-	const limit = vi.fn(async () => rows);
+	const limit = vi.fn(() => ({ all: vi.fn(() => rows) }));
 	const orderBy = vi.fn(() => ({ limit }));
 	const where = vi.fn(() => ({ orderBy }));
 	const from = vi.fn(() => ({ where }));
@@ -224,13 +244,13 @@ describe("agentService.threads.get", () => {
 
 		// First select call is `getThread` (limit), then three select calls for messages/actions/attachments (orderBy).
 		const threadSelect = () => {
-			const limit = vi.fn(async () => [archivedThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [archivedThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		};
 		const emptyListSelect = () => {
-			const orderBy = vi.fn(async () => []);
+			const orderBy = vi.fn(() => ({ all: vi.fn(() => []) }));
 			const where = vi.fn(() => ({ orderBy }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
@@ -340,10 +360,10 @@ describe("agentService.messages.send", () => {
 		dbMock.insert.mockReturnValue({
 			values: vi.fn((value) => {
 				insertValues.push(value);
-				return { returning: vi.fn(async () => [persistedMessage]) };
+				return { returning: vi.fn(() => ({ all: vi.fn(() => [persistedMessage]) })) };
 			}),
 		});
-		dbMock.update.mockReturnValue({ set: vi.fn(() => ({ where: vi.fn(async () => undefined) })) });
+		dbMock.update.mockReturnValue({ set: vi.fn(() => ({ where: vi.fn(() => ({ run: vi.fn() })) })) });
 
 		claimActiveAgentRunMock.mockResolvedValue(true);
 		aiProvidersServiceMock.getRunnableById.mockResolvedValue({
@@ -420,9 +440,9 @@ describe("agentService.messages.send", () => {
 			.mockImplementationOnce(() => selectOrderByResult([persistedMessage]));
 
 		dbMock.insert.mockReturnValue({
-			values: vi.fn(() => ({ returning: vi.fn(async () => [persistedMessage]) })),
+			values: vi.fn(() => ({ returning: vi.fn(() => ({ all: vi.fn(() => [persistedMessage]) })) })),
 		});
-		dbMock.update.mockReturnValue({ set: vi.fn(() => ({ where: vi.fn(async () => undefined) })) });
+		dbMock.update.mockReturnValue({ set: vi.fn(() => ({ where: vi.fn(() => ({ run: vi.fn() })) })) });
 
 		claimActiveAgentRunMock.mockResolvedValue(true);
 		aiProvidersServiceMock.getRunnableById.mockResolvedValue({
@@ -472,22 +492,24 @@ describe("agentService.messages.send", () => {
 		const insertValues: unknown[] = [];
 
 		resumeServiceMock.getById.mockResolvedValue({ data: beforeData, updatedAt: beforeUpdatedAt });
-		resumeServiceMock.patchInTransaction.mockResolvedValue({ id: "resume-1", updatedAt: patchedUpdatedAt });
+		resumeServiceMock.patchInTransaction.mockReturnValue({ id: "resume-1", updatedAt: patchedUpdatedAt });
 		dbMock.insert.mockReturnValue({
 			values: vi.fn((value) => {
 				insertValues.push(value);
 				return {
-					returning: vi.fn(async () => [
-						{
-							id: "action-1",
-							...value,
-							messageId: null,
-							revertedAt: null,
-							revertMessage: null,
-							createdAt: patchedUpdatedAt,
-							updatedAt: patchedUpdatedAt,
-						},
-					]),
+					returning: vi.fn(() => ({
+						all: vi.fn(() => [
+							{
+								id: "action-1",
+								...value,
+								messageId: null,
+								revertedAt: null,
+								revertMessage: null,
+								createdAt: patchedUpdatedAt,
+								updatedAt: patchedUpdatedAt,
+							},
+						]),
+					})),
 				};
 			}),
 		});
@@ -553,7 +575,7 @@ describe("agentService.messages.send", () => {
 		dbMock.insert.mockReturnValue({
 			values: vi.fn((value) => {
 				insertValues.push(value);
-				return { returning: vi.fn(async () => [persistedMessage]) };
+				return { returning: vi.fn(() => ({ all: vi.fn(() => [persistedMessage]) })) };
 			}),
 		});
 		dbMock.update.mockImplementation(() => ({
@@ -561,7 +583,8 @@ describe("agentService.messages.send", () => {
 				updateSets.push(value);
 				return {
 					where: vi.fn(() => ({
-						returning: vi.fn(async () => [{ id: "attachment-1" }]),
+						returning: vi.fn(() => ({ all: vi.fn(() => [{ id: "attachment-1" }]) })),
+						run: vi.fn(),
 					})),
 				};
 			}),
@@ -729,7 +752,7 @@ describe("agentService.messages.send", () => {
 		dbMock.update.mockImplementation(() => ({
 			set: vi.fn((value) => {
 				updateSets.push(value);
-				return { where: vi.fn(async () => undefined) };
+				return { where: vi.fn(() => ({ run: vi.fn() })) };
 			}),
 		}));
 
@@ -883,12 +906,12 @@ describe("agentService.messages.send", () => {
 			);
 
 		dbMock.insert.mockReturnValue({
-			values: vi.fn(() => ({ returning: vi.fn(async () => [retryMessage]) })),
+			values: vi.fn(() => ({ returning: vi.fn(() => ({ all: vi.fn(() => [retryMessage]) })) })),
 		});
 		dbMock.update.mockImplementation(() => ({
 			set: vi.fn((value) => {
 				updateSets.push(value);
-				return { where: vi.fn(async () => undefined) };
+				return { where: vi.fn(() => ({ run: vi.fn() })) };
 			}),
 		}));
 
@@ -1014,7 +1037,7 @@ describe("agentService.messages.send", () => {
 		const archivedThread = buildArchivedThread();
 
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [archivedThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [archivedThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
@@ -1050,14 +1073,15 @@ describe("agentService.threads.archive", () => {
 			archivedAt: null,
 		});
 
+		// skip-active-run test
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [idleThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [idleThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		});
 
-		const updateWhere = vi.fn(async () => undefined);
+		const updateWhere = vi.fn(() => ({ run: vi.fn() }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
@@ -1079,13 +1103,13 @@ describe("agentService.threads.archive", () => {
 		});
 
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [activeThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [activeThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		});
 
-		const updateWhere = vi.fn(async () => undefined);
+		const updateWhere = vi.fn(() => ({ run: vi.fn() }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
@@ -1114,13 +1138,13 @@ describe("agentService.threads.archive", () => {
 		});
 
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [activeThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [activeThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		});
 
-		const updateWhere = vi.fn(async () => undefined);
+		const updateWhere = vi.fn(() => ({ run: vi.fn() }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
@@ -1146,7 +1170,7 @@ describe("agentService.threads.delete", () => {
 
 	it("throws NOT_FOUND when the thread does not belong to the user and skips destructive work", async () => {
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => []);
+			const limit = vi.fn(() => ({ all: vi.fn(() => []) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
@@ -1175,16 +1199,16 @@ describe("agentService.threads.delete", () => {
 		});
 
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [ownedThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [ownedThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		});
 
-		const deleteWhere = vi.fn(async () => undefined);
+		const deleteWhere = vi.fn(() => ({ run: vi.fn() }));
 		dbMock.delete.mockReturnValue({ where: deleteWhere });
 
-		const updateWhere = vi.fn(async () => undefined);
+		const updateWhere = vi.fn(() => ({ run: vi.fn() }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
@@ -1212,16 +1236,16 @@ describe("agentService.threads.delete", () => {
 		});
 
 		dbMock.select.mockImplementation(() => {
-			const limit = vi.fn(async () => [ownedThread]);
+			const limit = vi.fn(() => ({ all: vi.fn(() => [ownedThread]) }));
 			const where = vi.fn(() => ({ limit }));
 			const from = vi.fn(() => ({ where }));
 			return { from };
 		});
 
-		const deleteWhere = vi.fn(async () => undefined);
+		const deleteWhere = vi.fn(() => ({ run: vi.fn() }));
 		dbMock.delete.mockReturnValue({ where: deleteWhere });
 
-		const updateWhere = vi.fn(async () => undefined);
+		const updateWhere = vi.fn(() => ({ run: vi.fn() }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
@@ -1275,12 +1299,13 @@ describe("agentService.actions.revert", () => {
 			.mockImplementationOnce(() => selectLimitResult([action]))
 			.mockImplementationOnce(() => selectWhereOrderByLimitResult([laterAction]));
 
-		const updateReturning = vi.fn(async () => [updatedAction]);
+		const updateAll = vi.fn(() => [updatedAction]);
+		const updateReturning = vi.fn(() => ({ all: updateAll }));
 		const updateWhere = vi.fn(() => ({ returning: updateReturning }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
-		resumeServiceMock.patchInTransaction.mockResolvedValue({
+		resumeServiceMock.patchInTransaction.mockReturnValue({
 			id: "resume-1",
 			updatedAt: new Date("2026-05-03T00:00:00.000Z"),
 		});
@@ -1321,12 +1346,15 @@ describe("agentService.actions.revert", () => {
 			.mockImplementationOnce(() => selectLimitResult([action]))
 			.mockImplementationOnce(() => selectWhereOrderByLimitResult([latestAction]));
 
-		const updateReturning = vi.fn(async () => [conflictedAction]);
+		const updateAll = vi.fn(() => [conflictedAction]);
+		const updateReturning = vi.fn(() => ({ all: updateAll }));
 		const updateWhere = vi.fn(() => ({ returning: updateReturning }));
 		const updateSet = vi.fn(() => ({ where: updateWhere }));
 		dbMock.update.mockReturnValue({ set: updateSet });
 
-		resumeServiceMock.patchInTransaction.mockRejectedValue(new ORPCError("RESUME_VERSION_CONFLICT"));
+		resumeServiceMock.patchInTransaction.mockImplementation(() => {
+			throw new ORPCError("RESUME_VERSION_CONFLICT");
+		});
 
 		const { agentService } = await import("./service");
 

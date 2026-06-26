@@ -1,14 +1,14 @@
 {
 	"$schema": "https://mintlify.com/docs.json",
 	"theme": "mint",
-	"name": "Reactive Resume",
+	"name": "MonCV",
 	"favicon": "/favicon.svg",
 	"description": "A privacy-minded resume builder that is customizable, portable, open-source, and free to use.",
 	"seo": {
 		"indexing": "navigable",
 		"metatags": {
-			"canonical": "https://docs.rxresu.me",
-			"og:image": "https://rxresu.me/opengraph/banner.jpg"
+			"canonical": "",
+			"og:image": ""
 		}
 	},
 	"fonts": {
@@ -128,8 +128,8 @@
 			"anchors": [
 				{
 					"icon": "link",
-					"anchor": "Reactive Resume",
-					"href": "https://rxresu.me"
+					"anchor": "MonCV",
+					"href": ""
 				},
 				{
 					"icon": "github",
@@ -153,7 +153,7 @@
 		"primary": {
 			"type": "button",
 			"label": "Get Started",
-			"href": "https://rxresu.me"
+			"href": ""
 		}
 	},
 	"contextual": {
@@ -161,7 +161,7 @@
 	},
 	"footer": {
 		"socials": {
-			"website": "https://rxresu.me",
+			"website": "",
 			"github": "https://github.com/amruthpillai/reactive-resume"
 		}
 	}

@@ -1,19 +1,19 @@
 import type { E2EAccount } from "./data";
-import { Pool } from "pg";
+import Database from "better-sqlite3";
 
-function getDatabaseUrl() {
+function getDatabase() {
 	const databaseUrl = process.env.DATABASE_URL;
 	if (!databaseUrl) throw new Error("DATABASE_URL is required for E2E cleanup.");
 
-	return databaseUrl;
+	return new Database(databaseUrl);
 }
 
 export async function deleteE2EUser(account: E2EAccount) {
-	const pool = new Pool({ connectionString: getDatabaseUrl() });
+	const db = getDatabase();
 
 	try {
-		await pool.query('delete from "user" where email = $1 or username = $2', [account.email, account.username]);
+		db.prepare('delete from "user" where email = ? or username = ?').run(account.email, account.username);
 	} finally {
-		await pool.end();
+		db.close();
 	}
 }

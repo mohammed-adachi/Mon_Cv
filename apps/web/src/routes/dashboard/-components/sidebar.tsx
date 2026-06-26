@@ -3,8 +3,6 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import {
-	BrainIcon,
-	ChatCircleDotsIcon,
 	GearSixIcon,
 	KeyIcon,
 	ReadCvLogoIcon,
@@ -47,11 +45,6 @@ const appSidebarItems = [
 		label: msg`Resumes`,
 		href: "/dashboard/resumes",
 	},
-	{
-		icon: <ChatCircleDotsIcon />,
-		label: msg`Agents`,
-		href: "/agent",
-	},
 ] as const satisfies SidebarItem[];
 
 const settingsSidebarItems = [
@@ -74,11 +67,6 @@ const settingsSidebarItems = [
 		icon: <KeyIcon />,
 		label: msg`API Keys`,
 		href: "/dashboard/settings/api-keys",
-	},
-	{
-		icon: <BrainIcon />,
-		label: msg`Integrations`,
-		href: "/dashboard/settings/integrations",
 	},
 	{
 		icon: <WarningIcon />,
@@ -128,7 +116,7 @@ export function DashboardSidebar() {
 							render={
 								<Link to="/">
 									<BrandIcon variant="icon" className="size-6" />
-									<h1 className="sr-only">Reactive Resume</h1>
+									<h1 className="sr-only">MonCV</h1>
 								</Link>
 							}
 						/>

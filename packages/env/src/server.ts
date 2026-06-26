@@ -16,8 +16,8 @@ export const env = createEnv({
 		APP_URL: z.url({ protocol: /https?/ }),
 		SERVER_PORT: z.coerce.number().int().min(1).max(65535).default(3001),
 
-		// Database
-		DATABASE_URL: z.url({ protocol: /postgres(ql)?/ }),
+		// Database (SQLite file path)
+		DATABASE_URL: z.string().min(1, "DATABASE_URL must be a path to a SQLite database file"),
 
 		// Authentication
 		AUTH_SECRET: z.string().min(1),

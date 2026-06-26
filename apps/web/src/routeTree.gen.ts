@@ -11,22 +11,16 @@
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as DashboardRouteRouteImport } from "./routes/dashboard/route";
 import { Route as AuthRouteRouteImport } from "./routes/auth/route";
-import { Route as AgentRouteRouteImport } from "./routes/agent/route";
 import { Route as HomeRouteRouteImport } from "./routes/_home/route";
 import { Route as DashboardIndexRouteImport } from "./routes/dashboard/index";
 import { Route as AuthIndexRouteImport } from "./routes/auth/index";
-import { Route as AgentIndexRouteImport } from "./routes/agent/index";
 import { Route as HomeIndexRouteImport } from "./routes/_home/index";
 import { Route as TemplatesSplatRouteImport } from "./routes/templates/$";
 import { Route as AuthVerify2faBackupRouteImport } from "./routes/auth/verify-2fa-backup";
 import { Route as AuthVerify2faRouteImport } from "./routes/auth/verify-2fa";
 import { Route as AuthResumePasswordRouteImport } from "./routes/auth/resume-password";
-import { Route as AuthResetPasswordRouteImport } from "./routes/auth/reset-password";
 import { Route as AuthRegisterRouteImport } from "./routes/auth/register";
 import { Route as AuthLoginRouteImport } from "./routes/auth/login";
-import { Route as AuthForgotPasswordRouteImport } from "./routes/auth/forgot-password";
-import { Route as AgentNewRouteImport } from "./routes/agent/new";
-import { Route as AgentThreadIdRouteImport } from "./routes/agent/$threadId";
 import { Route as UsernameSlugRouteImport } from "./routes/$username/$slug";
 import { Route as BuilderResumeIdRouteRouteImport } from "./routes/builder/$resumeId/route";
 import { Route as DashboardResumesIndexRouteImport } from "./routes/dashboard/resumes/index";
@@ -36,7 +30,6 @@ import { Route as DashboardSettingsPreferencesRouteImport } from "./routes/dashb
 import { Route as DashboardSettingsJobSearchRouteImport } from "./routes/dashboard/settings/job-search";
 import { Route as DashboardSettingsDangerZoneRouteImport } from "./routes/dashboard/settings/danger-zone";
 import { Route as DashboardSettingsApiKeysRouteImport } from "./routes/dashboard/settings/api-keys";
-import { Route as DashboardSettingsIntegrationsRouteRouteImport } from "./routes/dashboard/settings/integrations/route";
 import { Route as DashboardSettingsAuthenticationIndexRouteImport } from "./routes/dashboard/settings/authentication/index";
 
 const DashboardRouteRoute = DashboardRouteRouteImport.update({
@@ -47,11 +40,6 @@ const DashboardRouteRoute = DashboardRouteRouteImport.update({
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: "/auth",
   path: "/auth",
-  getParentRoute: () => rootRouteImport,
-} as any);
-const AgentRouteRoute = AgentRouteRouteImport.update({
-  id: "/agent",
-  path: "/agent",
   getParentRoute: () => rootRouteImport,
 } as any);
 const HomeRouteRoute = HomeRouteRouteImport.update({
@@ -67,11 +55,6 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   id: "/",
   path: "/",
   getParentRoute: () => AuthRouteRoute,
-} as any);
-const AgentIndexRoute = AgentIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => AgentRouteRoute,
 } as any);
 const HomeIndexRoute = HomeIndexRouteImport.update({
   id: "/",
@@ -98,11 +81,6 @@ const AuthResumePasswordRoute = AuthResumePasswordRouteImport.update({
   path: "/resume-password",
   getParentRoute: () => AuthRouteRoute,
 } as any);
-const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
-  id: "/reset-password",
-  path: "/reset-password",
-  getParentRoute: () => AuthRouteRoute,
-} as any);
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: "/register",
   path: "/register",
@@ -112,21 +90,6 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   id: "/login",
   path: "/login",
   getParentRoute: () => AuthRouteRoute,
-} as any);
-const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
-  id: "/forgot-password",
-  path: "/forgot-password",
-  getParentRoute: () => AuthRouteRoute,
-} as any);
-const AgentNewRoute = AgentNewRouteImport.update({
-  id: "/new",
-  path: "/new",
-  getParentRoute: () => AgentRouteRoute,
-} as any);
-const AgentThreadIdRoute = AgentThreadIdRouteImport.update({
-  id: "/$threadId",
-  path: "/$threadId",
-  getParentRoute: () => AgentRouteRoute,
 } as any);
 const UsernameSlugRoute = UsernameSlugRouteImport.update({
   id: "/$username/$slug",
@@ -178,12 +141,6 @@ const DashboardSettingsApiKeysRoute =
     path: "/settings/api-keys",
     getParentRoute: () => DashboardRouteRoute,
   } as any);
-const DashboardSettingsIntegrationsRouteRoute =
-  DashboardSettingsIntegrationsRouteRouteImport.update({
-    id: "/settings/integrations",
-    path: "/settings/integrations",
-    getParentRoute: () => DashboardRouteRoute,
-  } as any);
 const DashboardSettingsAuthenticationIndexRoute =
   DashboardSettingsAuthenticationIndexRouteImport.update({
     id: "/settings/authentication/",
@@ -193,25 +150,18 @@ const DashboardSettingsAuthenticationIndexRoute =
 
 export interface FileRoutesByFullPath {
   "/": typeof HomeIndexRoute;
-  "/agent": typeof AgentRouteRouteWithChildren;
   "/auth": typeof AuthRouteRouteWithChildren;
   "/dashboard": typeof DashboardRouteRouteWithChildren;
   "/builder/$resumeId": typeof BuilderResumeIdRouteRouteWithChildren;
   "/$username/$slug": typeof UsernameSlugRoute;
-  "/agent/$threadId": typeof AgentThreadIdRoute;
-  "/agent/new": typeof AgentNewRoute;
-  "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
   "/auth/register": typeof AuthRegisterRoute;
-  "/auth/reset-password": typeof AuthResetPasswordRoute;
   "/auth/resume-password": typeof AuthResumePasswordRoute;
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/templates/$": typeof TemplatesSplatRoute;
-  "/agent/": typeof AgentIndexRoute;
   "/auth/": typeof AuthIndexRoute;
   "/dashboard/": typeof DashboardIndexRoute;
-  "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/settings/api-keys": typeof DashboardSettingsApiKeysRoute;
   "/dashboard/settings/danger-zone": typeof DashboardSettingsDangerZoneRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
@@ -223,21 +173,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/$username/$slug": typeof UsernameSlugRoute;
-  "/agent/$threadId": typeof AgentThreadIdRoute;
-  "/agent/new": typeof AgentNewRoute;
-  "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
   "/auth/register": typeof AuthRegisterRoute;
-  "/auth/reset-password": typeof AuthResetPasswordRoute;
   "/auth/resume-password": typeof AuthResumePasswordRoute;
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/templates/$": typeof TemplatesSplatRoute;
   "/": typeof HomeIndexRoute;
-  "/agent": typeof AgentIndexRoute;
   "/auth": typeof AuthIndexRoute;
   "/dashboard": typeof DashboardIndexRoute;
-  "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/settings/api-keys": typeof DashboardSettingsApiKeysRoute;
   "/dashboard/settings/danger-zone": typeof DashboardSettingsDangerZoneRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
@@ -250,26 +194,19 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/_home": typeof HomeRouteRouteWithChildren;
-  "/agent": typeof AgentRouteRouteWithChildren;
   "/auth": typeof AuthRouteRouteWithChildren;
   "/dashboard": typeof DashboardRouteRouteWithChildren;
   "/builder/$resumeId": typeof BuilderResumeIdRouteRouteWithChildren;
   "/$username/$slug": typeof UsernameSlugRoute;
-  "/agent/$threadId": typeof AgentThreadIdRoute;
-  "/agent/new": typeof AgentNewRoute;
-  "/auth/forgot-password": typeof AuthForgotPasswordRoute;
   "/auth/login": typeof AuthLoginRoute;
   "/auth/register": typeof AuthRegisterRoute;
-  "/auth/reset-password": typeof AuthResetPasswordRoute;
   "/auth/resume-password": typeof AuthResumePasswordRoute;
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/templates/$": typeof TemplatesSplatRoute;
   "/_home/": typeof HomeIndexRoute;
-  "/agent/": typeof AgentIndexRoute;
   "/auth/": typeof AuthIndexRoute;
   "/dashboard/": typeof DashboardIndexRoute;
-  "/dashboard/settings/integrations": typeof DashboardSettingsIntegrationsRouteRoute;
   "/dashboard/settings/api-keys": typeof DashboardSettingsApiKeysRoute;
   "/dashboard/settings/danger-zone": typeof DashboardSettingsDangerZoneRoute;
   "/dashboard/settings/job-search": typeof DashboardSettingsJobSearchRoute;
@@ -283,25 +220,18 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | "/"
-    | "/agent"
     | "/auth"
     | "/dashboard"
     | "/builder/$resumeId"
     | "/$username/$slug"
-    | "/agent/$threadId"
-    | "/agent/new"
-    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
-    | "/auth/reset-password"
     | "/auth/resume-password"
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/templates/$"
-    | "/agent/"
     | "/auth/"
     | "/dashboard/"
-    | "/dashboard/settings/integrations"
     | "/dashboard/settings/api-keys"
     | "/dashboard/settings/danger-zone"
     | "/dashboard/settings/job-search"
@@ -313,21 +243,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/$username/$slug"
-    | "/agent/$threadId"
-    | "/agent/new"
-    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
-    | "/auth/reset-password"
     | "/auth/resume-password"
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/templates/$"
     | "/"
-    | "/agent"
     | "/auth"
     | "/dashboard"
-    | "/dashboard/settings/integrations"
     | "/dashboard/settings/api-keys"
     | "/dashboard/settings/danger-zone"
     | "/dashboard/settings/job-search"
@@ -339,26 +263,19 @@ export interface FileRouteTypes {
   id:
     | "__root__"
     | "/_home"
-    | "/agent"
     | "/auth"
     | "/dashboard"
     | "/builder/$resumeId"
     | "/$username/$slug"
-    | "/agent/$threadId"
-    | "/agent/new"
-    | "/auth/forgot-password"
     | "/auth/login"
     | "/auth/register"
-    | "/auth/reset-password"
     | "/auth/resume-password"
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/templates/$"
     | "/_home/"
-    | "/agent/"
     | "/auth/"
     | "/dashboard/"
-    | "/dashboard/settings/integrations"
     | "/dashboard/settings/api-keys"
     | "/dashboard/settings/danger-zone"
     | "/dashboard/settings/job-search"
@@ -371,7 +288,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   HomeRouteRoute: typeof HomeRouteRouteWithChildren;
-  AgentRouteRoute: typeof AgentRouteRouteWithChildren;
   AuthRouteRoute: typeof AuthRouteRouteWithChildren;
   DashboardRouteRoute: typeof DashboardRouteRouteWithChildren;
   BuilderResumeIdRouteRoute: typeof BuilderResumeIdRouteRouteWithChildren;
@@ -395,13 +311,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthRouteRouteImport;
       parentRoute: typeof rootRouteImport;
     };
-    "/agent": {
-      id: "/agent";
-      path: "/agent";
-      fullPath: "/agent";
-      preLoaderRoute: typeof AgentRouteRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
     "/_home": {
       id: "/_home";
       path: "";
@@ -422,13 +331,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/auth/";
       preLoaderRoute: typeof AuthIndexRouteImport;
       parentRoute: typeof AuthRouteRoute;
-    };
-    "/agent/": {
-      id: "/agent/";
-      path: "/";
-      fullPath: "/agent/";
-      preLoaderRoute: typeof AgentIndexRouteImport;
-      parentRoute: typeof AgentRouteRoute;
     };
     "/_home/": {
       id: "/_home/";
@@ -465,13 +367,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AuthResumePasswordRouteImport;
       parentRoute: typeof AuthRouteRoute;
     };
-    "/auth/reset-password": {
-      id: "/auth/reset-password";
-      path: "/reset-password";
-      fullPath: "/auth/reset-password";
-      preLoaderRoute: typeof AuthResetPasswordRouteImport;
-      parentRoute: typeof AuthRouteRoute;
-    };
     "/auth/register": {
       id: "/auth/register";
       path: "/register";
@@ -485,27 +380,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/auth/login";
       preLoaderRoute: typeof AuthLoginRouteImport;
       parentRoute: typeof AuthRouteRoute;
-    };
-    "/auth/forgot-password": {
-      id: "/auth/forgot-password";
-      path: "/forgot-password";
-      fullPath: "/auth/forgot-password";
-      preLoaderRoute: typeof AuthForgotPasswordRouteImport;
-      parentRoute: typeof AuthRouteRoute;
-    };
-    "/agent/new": {
-      id: "/agent/new";
-      path: "/new";
-      fullPath: "/agent/new";
-      preLoaderRoute: typeof AgentNewRouteImport;
-      parentRoute: typeof AgentRouteRoute;
-    };
-    "/agent/$threadId": {
-      id: "/agent/$threadId";
-      path: "/$threadId";
-      fullPath: "/agent/$threadId";
-      preLoaderRoute: typeof AgentThreadIdRouteImport;
-      parentRoute: typeof AgentRouteRoute;
     };
     "/$username/$slug": {
       id: "/$username/$slug";
@@ -570,13 +444,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof DashboardSettingsApiKeysRouteImport;
       parentRoute: typeof DashboardRouteRoute;
     };
-    "/dashboard/settings/integrations": {
-      id: "/dashboard/settings/integrations";
-      path: "/settings/integrations";
-      fullPath: "/dashboard/settings/integrations";
-      preLoaderRoute: typeof DashboardSettingsIntegrationsRouteRouteImport;
-      parentRoute: typeof DashboardRouteRoute;
-    };
     "/dashboard/settings/authentication/": {
       id: "/dashboard/settings/authentication/";
       path: "/settings/authentication";
@@ -599,27 +466,9 @@ const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
   HomeRouteRouteChildren,
 );
 
-interface AgentRouteRouteChildren {
-  AgentThreadIdRoute: typeof AgentThreadIdRoute;
-  AgentNewRoute: typeof AgentNewRoute;
-  AgentIndexRoute: typeof AgentIndexRoute;
-}
-
-const AgentRouteRouteChildren: AgentRouteRouteChildren = {
-  AgentThreadIdRoute: AgentThreadIdRoute,
-  AgentNewRoute: AgentNewRoute,
-  AgentIndexRoute: AgentIndexRoute,
-};
-
-const AgentRouteRouteWithChildren = AgentRouteRoute._addFileChildren(
-  AgentRouteRouteChildren,
-);
-
 interface AuthRouteRouteChildren {
-  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute;
   AuthLoginRoute: typeof AuthLoginRoute;
   AuthRegisterRoute: typeof AuthRegisterRoute;
-  AuthResetPasswordRoute: typeof AuthResetPasswordRoute;
   AuthResumePasswordRoute: typeof AuthResumePasswordRoute;
   AuthVerify2faRoute: typeof AuthVerify2faRoute;
   AuthVerify2faBackupRoute: typeof AuthVerify2faBackupRoute;
@@ -627,10 +476,8 @@ interface AuthRouteRouteChildren {
 }
 
 const AuthRouteRouteChildren: AuthRouteRouteChildren = {
-  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegisterRoute: AuthRegisterRoute,
-  AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthResumePasswordRoute: AuthResumePasswordRoute,
   AuthVerify2faRoute: AuthVerify2faRoute,
   AuthVerify2faBackupRoute: AuthVerify2faBackupRoute,
@@ -643,7 +490,6 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface DashboardRouteRouteChildren {
   DashboardIndexRoute: typeof DashboardIndexRoute;
-  DashboardSettingsIntegrationsRouteRoute: typeof DashboardSettingsIntegrationsRouteRoute;
   DashboardSettingsApiKeysRoute: typeof DashboardSettingsApiKeysRoute;
   DashboardSettingsDangerZoneRoute: typeof DashboardSettingsDangerZoneRoute;
   DashboardSettingsJobSearchRoute: typeof DashboardSettingsJobSearchRoute;
@@ -655,8 +501,6 @@ interface DashboardRouteRouteChildren {
 
 const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardIndexRoute: DashboardIndexRoute,
-  DashboardSettingsIntegrationsRouteRoute:
-    DashboardSettingsIntegrationsRouteRoute,
   DashboardSettingsApiKeysRoute: DashboardSettingsApiKeysRoute,
   DashboardSettingsDangerZoneRoute: DashboardSettingsDangerZoneRoute,
   DashboardSettingsJobSearchRoute: DashboardSettingsJobSearchRoute,
@@ -684,7 +528,6 @@ const BuilderResumeIdRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   HomeRouteRoute: HomeRouteRouteWithChildren,
-  AgentRouteRoute: AgentRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   DashboardRouteRoute: DashboardRouteRouteWithChildren,
   BuilderResumeIdRouteRoute: BuilderResumeIdRouteRouteWithChildren,

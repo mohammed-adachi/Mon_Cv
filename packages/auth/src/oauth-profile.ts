@@ -1,5 +1,5 @@
 import type { SQL } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { BetterAuthError } from "better-auth";
 import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@reactive-resume/db/client";
@@ -17,7 +17,7 @@ interface ExistingOAuthUser {
 	accountId?: string;
 }
 
-function lower<T extends AnyPgColumn>(column: T): SQL<T> {
+function lower<T extends AnySQLiteColumn>(column: T): SQL<T> {
 	return sql`lower(${column})`;
 }
 

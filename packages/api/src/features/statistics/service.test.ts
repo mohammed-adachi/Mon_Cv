@@ -11,7 +11,7 @@ const envMock = vi.hoisted(() => ({
 const dbResult = vi.hoisted(() => ({ count: 0 }));
 const dbMock = vi.hoisted(() => {
 	const select = vi.fn();
-	select.mockReturnValue({ from: () => Promise.resolve([dbResult]) });
+	select.mockReturnValue({ from: () => ({ all: () => [dbResult] }) });
 	return { select };
 });
 

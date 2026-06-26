@@ -1,7 +1,7 @@
 {
-	"name": "Reactive Resume",
-	"short_name": "Reactive Resume",
-	"description": "A free and open-source resume builder.",
+	"name": "MonCV",
+	"short_name": "MonCV",
+	"description": "Un constructeur de CV gratuit et open-source.",
 	"id": "/?source=pwa",
 	"start_url": "/?source=pwa",
 	"scope": "/",

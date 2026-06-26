@@ -28,15 +28,15 @@ function resumeVersionConflict(updatedAt: Date) {
 	});
 }
 
-async function applyResumePatchTx(
+function applyResumePatchTx(
 	client: DbOrTx,
 	input: { id: string; userId: string; operations: JsonPatchOperation[]; expectedUpdatedAt?: Date },
 ) {
-	const [existing] = await client
+	const [existing] = client
 		.select({ data: schema.resume.data, isLocked: schema.resume.isLocked, updatedAt: schema.resume.updatedAt })
 		.from(schema.resume)
 		.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
-		.for("update");
+		.all();
 
 	if (!existing) throw new ORPCError("NOT_FOUND");
 	if (existing.isLocked) throw new ORPCError("RESUME_LOCKED");
@@ -63,7 +63,7 @@ async function applyResumePatchTx(
 		});
 	}
 
-	const [resume] = await client
+	const [resume] = client
 		.update(schema.resume)
 		.set({ data: patchedData })
 		.where(
@@ -84,7 +84,8 @@ async function applyResumePatchTx(
 			isLocked: schema.resume.isLocked,
 			updatedAt: schema.resume.updatedAt,
 			hasPassword: sql<boolean>`${schema.resume.password} IS NOT NULL`,
-		});
+		})
+		.all();
 
 	if (!resume) {
 		if (input.expectedUpdatedAt) throw resumeVersionConflict(existing.updatedAt);
@@ -99,7 +100,8 @@ const tags = {
 		const result = await db
 			.select({ tags: schema.resume.tags })
 			.from(schema.resume)
-			.where(eq(schema.resume.userId, input.userId));
+			.where(eq(schema.resume.userId, input.userId))
+			.all();
 
 		const uniqueTags = new Set(result.flatMap((tag) => tag.tags));
 		const sortedTags = Array.from(uniqueTags).sort((a, b) => a.localeCompare(b));
@@ -120,7 +122,8 @@ const statistics = {
 			})
 			.from(schema.resumeStatistics)
 			.rightJoin(schema.resume, eq(schema.resumeStatistics.resumeId, schema.resume.id))
-			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+			.all();
 
 		if (!statistics) throw new ORPCError("NOT_FOUND");
 
@@ -156,7 +159,8 @@ const statistics = {
 					lastViewedAt,
 					lastDownloadedAt,
 				},
-			});
+			})
+			.run();
 	},
 };
 
@@ -166,7 +170,8 @@ const analysis = {
 			.select({ analysis: schema.resumeAnalysis.analysis })
 			.from(schema.resume)
 			.leftJoin(schema.resumeAnalysis, eq(schema.resumeAnalysis.resumeId, schema.resume.id))
-			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+			.all();
 
 		if (!result) throw new ORPCError("NOT_FOUND");
 
@@ -177,7 +182,8 @@ const analysis = {
 		const [resume] = await db
 			.select({ id: schema.resume.id })
 			.from(schema.resume)
-			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+			.all();
 
 		if (!resume) throw new ORPCError("NOT_FOUND");
 
@@ -192,7 +198,8 @@ const analysis = {
 				set: {
 					analysis: input.analysis,
 				},
-			});
+			})
+			.run();
 
 		return input.analysis;
 	},
@@ -262,7 +269,8 @@ export const resumeService = {
 					.with("createdAt", () => asc(schema.resume.createdAt))
 					.with("name", () => asc(schema.resume.name))
 					.exhaustive(),
-			);
+			)
+			.all();
 	},
 
 	getById: async (input: { id: string; userId: string }) => {
@@ -279,7 +287,8 @@ export const resumeService = {
 				hasPassword: sql<boolean>`${schema.resume.password} IS NOT NULL`,
 			})
 			.from(schema.resume)
-			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+			.all();
 
 		if (!resume) throw new ORPCError("NOT_FOUND");
 
@@ -302,7 +311,8 @@ export const resumeService = {
 			})
 			.from(schema.resume)
 			.innerJoin(schema.user, eq(schema.resume.userId, schema.user.id))
-			.where(and(eq(schema.resume.slug, input.slug), eq(schema.user.username, input.username)));
+			.where(and(eq(schema.resume.slug, input.slug), eq(schema.user.username, input.username)))
+			.all();
 
 		if (!resume) throw new ORPCError("NOT_FOUND");
 
@@ -336,14 +346,17 @@ export const resumeService = {
 		data.metadata.page.locale = input.locale;
 
 		try {
-			await db.insert(schema.resume).values({
-				id,
-				name: input.name,
-				slug: input.slug,
-				tags: input.tags,
-				userId: input.userId,
-				data,
-			});
+			await db
+				.insert(schema.resume)
+				.values({
+					id,
+					name: input.name,
+					slug: input.slug,
+					tags: input.tags,
+					userId: input.userId,
+					data,
+				})
+				.run();
 
 			await notifyResumeUpdated({
 				type: "resume.updated",
@@ -378,7 +391,8 @@ export const resumeService = {
 		const [resume] = await db
 			.select({ isLocked: schema.resume.isLocked })
 			.from(schema.resume)
-			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+			.all();
 
 		if (resume?.isLocked) throw new ORPCError("RESUME_LOCKED");
 
@@ -411,7 +425,8 @@ export const resumeService = {
 					isLocked: schema.resume.isLocked,
 					updatedAt: schema.resume.updatedAt,
 					hasPassword: sql<boolean>`${schema.resume.password} IS NOT NULL`,
-				});
+				})
+				.all();
 
 			if (!resume) throw new ORPCError("NOT_FOUND");
 
@@ -437,7 +452,7 @@ export const resumeService = {
 	},
 
 	patch: async (input: { id: string; userId: string; operations: JsonPatchOperation[]; expectedUpdatedAt?: Date }) => {
-		const resume = await applyResumePatchTx(db, input);
+		const resume = applyResumePatchTx(db, input);
 
 		await notifyResumeUpdated({
 			type: "resume.updated",
@@ -467,7 +482,8 @@ export const resumeService = {
 			.update(schema.resume)
 			.set({ isLocked: input.isLocked })
 			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
-			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt });
+			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt })
+			.all();
 
 		if (!resume) return;
 
@@ -487,7 +503,8 @@ export const resumeService = {
 			.update(schema.resume)
 			.set({ password: hashedPassword })
 			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
-			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt });
+			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt })
+			.all();
 
 		if (!resume) return;
 
@@ -511,7 +528,8 @@ export const resumeService = {
 					eq(schema.resume.slug, input.slug),
 					eq(schema.user.username, input.username),
 				),
-			);
+			)
+			.all();
 
 		if (!resume) throw new ORPCError("INVALID_PASSWORD", { status: 401 });
 
@@ -530,7 +548,8 @@ export const resumeService = {
 			.update(schema.resume)
 			.set({ password: null })
 			.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
-			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt });
+			.returning({ id: schema.resume.id, updatedAt: schema.resume.updatedAt })
+			.all();
 
 		if (!resume) return;
 
@@ -544,16 +563,19 @@ export const resumeService = {
 	},
 
 	delete: async (input: { id: string; userId: string }) => {
-		await db.transaction(async (tx) => {
-			const [resume] = await tx
+		db.transaction((tx) => {
+			const [resume] = tx
 				.select({ isLocked: schema.resume.isLocked })
 				.from(schema.resume)
-				.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+				.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+				.all();
 
 			if (!resume) throw new ORPCError("NOT_FOUND");
 			if (resume.isLocked) throw new ORPCError("RESUME_LOCKED");
 
-			await tx.delete(schema.resume).where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)));
+			tx.delete(schema.resume)
+				.where(and(eq(schema.resume.id, input.id), eq(schema.resume.userId, input.userId)))
+				.run();
 		});
 
 		// Clean up storage files after the DB transaction succeeds

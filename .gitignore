@@ -56,5 +56,10 @@ temp
 /data
 /apps/web/data
 
+# Tauri
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/gen/
+
 # Git Hooks
 .vite-hooks/

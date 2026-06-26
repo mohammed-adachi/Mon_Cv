@@ -149,7 +149,7 @@ export async function handleOAuth(request: Request) {
 			return Response.json({ error: "missing client_id or redirect_uri" }, { status: 400 });
 		}
 
-		const [client] = await db.select().from(oauthClient).where(eq(oauthClient.clientId, clientId)).limit(1);
+		const [client] = await db.select().from(oauthClient).where(eq(oauthClient.clientId, clientId)).limit(1).all();
 
 		if (!client) {
 			return Response.json({ error: "invalid client" }, { status: 400 });
@@ -164,28 +164,31 @@ export async function handleOAuth(request: Request) {
 		const now = new Date();
 		const expiresAt = new Date(now.getTime() + 600_000);
 
-		await db.insert(verification).values({
-			id: generateId(),
-			identifier: hashedCode,
-			value: JSON.stringify({
-				type: "authorization_code",
-				query: {
-					response_type: "code",
-					client_id: clientId,
-					redirect_uri: redirectUri,
-					scope,
-					state,
-					code_challenge: codeChallenge,
-					code_challenge_method: codeChallengeMethod,
-				},
-				userId: session.user.id,
-				sessionId: session.session.id,
-				authTime: new Date(session.session.createdAt).getTime(),
-			}),
-			expiresAt,
-			createdAt: now,
-			updatedAt: now,
-		});
+		await db
+			.insert(verification)
+			.values({
+				id: generateId(),
+				identifier: hashedCode,
+				value: JSON.stringify({
+					type: "authorization_code",
+					query: {
+						response_type: "code",
+						client_id: clientId,
+						redirect_uri: redirectUri,
+						scope,
+						state,
+						code_challenge: codeChallenge,
+						code_challenge_method: codeChallengeMethod,
+					},
+					userId: session.user.id,
+					sessionId: session.session.id,
+					authTime: new Date(session.session.createdAt).getTime(),
+				}),
+				expiresAt,
+				createdAt: now,
+				updatedAt: now,
+			})
+			.run();
 
 		const callbackUrl = new URL(redirectUri);
 		callbackUrl.searchParams.set("code", code);

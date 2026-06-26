@@ -1,0 +1,40 @@
+{
+	"$schema": "https://raw.githubusercontent.com/nicolasgarcia214/tauri-v2-schema/refs/heads/main/tauri.conf.json",
+	"productName": "MonCV",
+	"version": "5.1.9",
+	"identifier": "com.moncv.desktop",
+	"build": {
+		"beforeBuildCommand": "node scripts/build-for-tauri.mjs",
+		"frontendDist": "../apps/web/dist",
+		"devUrl": "http://localhost:3000",
+		"beforeDevCommand": "node scripts/build-server-for-dev.mjs & pnpm --filter web dev"
+	},
+	"app": {
+		"windows": [
+			{
+				"title": "MonCV",
+				"width": 1280,
+				"height": 800,
+				"minWidth": 900,
+				"minHeight": 600,
+				"resizable": true,
+				"fullscreen": false
+			}
+		],
+		"security": {
+			"csp": null
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": "all",
+		"resources": {
+			"../apps/server/dist": "server-dist"
+		},
+		"icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png"],
+		"category": "Productivity",
+		"shortDescription": "Un constructeur de CV gratuit et open-source",
+		"longDescription": "MonCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.",
+		"copyright": "MIT"
+	}
+}

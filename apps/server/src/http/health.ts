@@ -1,6 +1,5 @@
-import { sql } from "drizzle-orm";
 import { getStorageService } from "@reactive-resume/api/features/storage";
-import { db } from "@reactive-resume/db/client";
+import { getClient } from "@reactive-resume/db/client";
 
 const HEALTHCHECK_TIMEOUT_MS = 1_500;
 
@@ -50,7 +49,7 @@ async function runCheck(check: () => Promise<object>): Promise<CheckResult> {
 
 async function checkDatabase() {
 	try {
-		await db.execute(sql`SELECT 1`);
+		getClient().prepare("SELECT 1").get();
 		return { status: "healthy" };
 	} catch (error) {
 		return {

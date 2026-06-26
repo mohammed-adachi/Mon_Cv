@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { handleMcp } from "../mcp/handler";
 import { handleOpenApi } from "../openapi/handler";
 import {
@@ -19,6 +20,11 @@ import { handleResumePdfDownload } from "./resume-pdf";
 
 export function createApp() {
 	const app = new Hono();
+
+	app.use("*", cors({
+		origin: (origin) => origin || "*",
+		credentials: true,
+	}));
 
 	app.all("/api/rpc", (c) => handleRpc(c.req.raw));
 	app.all("/api/rpc/*", (c) => handleRpc(c.req.raw));

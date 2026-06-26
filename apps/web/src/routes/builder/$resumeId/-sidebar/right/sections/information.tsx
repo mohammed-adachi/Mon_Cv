@@ -14,92 +14,44 @@ export function InformationSectionBuilder() {
 				<div className="space-y-2 text-xs leading-normal">
 					<Trans>
 						<p>
-							Thank you for using Reactive Resume! This app is a labor of love, created mostly in my spare time, with
-							wonderful support from open-source contributors around the world.
+							Thank you for using MonCV! This app is a labor of love, created mostly in my spare time, with wonderful
+							support from open-source contributors around the world.
 						</p>
 						<p>
-							If Reactive Resume has been helpful to you, and you'd like to help keep it free and open for everyone,
-							please consider making a donation. Every little bit is appreciated!
+							If MonCV has been helpful to you, and you'd like to help keep it free and open for everyone, please
+							consider making a donation. Every little bit is appreciated!
 						</p>
 					</Trans>
 				</div>
 
-				<Button
-					size="sm"
-					variant="default"
-					nativeButton={false}
-					className="mt-2 whitespace-normal px-4! text-xs"
-					render={
-						<a href="http://opencollective.com/reactive-resume" target="_blank" rel="noopener noreferrer">
-							<HandHeartIcon />
-							<span className="truncate">
-								<Trans>Donate to Reactive Resume</Trans>
-							</span>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="default" nativeButton={false} className="mt-2 whitespace-normal px-4! text-xs">
+					<HandHeartIcon />
+					<span className="truncate">
+						<Trans>Support MonCV</Trans>
+					</span>
+				</Button>
 			</div>
 
 			<div className="flex flex-wrap gap-0.5">
-				<Button
-					size="sm"
-					variant="link"
-					className="text-xs"
-					nativeButton={false}
-					render={
-						<a href="https://docs.rxresu.me" target="_blank" rel="noopener noreferrer">
-							<Trans>Documentation</Trans>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="link" className="text-xs" nativeButton={false}>
+					<Trans>Documentation</Trans>
+				</Button>
 
-				<Button
-					size="sm"
-					variant="link"
-					className="text-xs"
-					nativeButton={false}
-					render={
-						<a href="https://github.com/amruthpillai/reactive-resume" target="_blank" rel="noopener noreferrer">
-							<Trans>Source Code</Trans>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="link" className="text-xs" nativeButton={false}>
+					<Trans>Source Code</Trans>
+				</Button>
 
-				<Button
-					size="sm"
-					variant="link"
-					className="text-xs"
-					nativeButton={false}
-					render={
-						<a href="https://github.com/amruthpillai/reactive-resume/issues" target="_blank" rel="noopener noreferrer">
-							<Trans>Report a Bug</Trans>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="link" className="text-xs" nativeButton={false}>
+					<Trans>Report a Bug</Trans>
+				</Button>
 
-				<Button
-					size="sm"
-					variant="link"
-					className="text-xs"
-					nativeButton={false}
-					render={
-						<a href="https://crowdin.com/project/reactive-resume" target="_blank" rel="noopener noreferrer">
-							<Trans>Translations</Trans>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="link" className="text-xs" nativeButton={false}>
+					<Trans>Translations</Trans>
+				</Button>
 
-				<Button
-					size="sm"
-					variant="link"
-					className="text-xs"
-					nativeButton={false}
-					render={
-						<a href="https://opencollective.com/reactive-resume/donate" target="_blank" rel="noopener noreferrer">
-							<Trans>Sponsors</Trans>
-						</a>
-					}
-				/>
+				<Button size="sm" variant="link" className="text-xs" nativeButton={false}>
+					<Trans>Sponsors</Trans>
+				</Button>
 			</div>
 		</SectionBase>
 	);
