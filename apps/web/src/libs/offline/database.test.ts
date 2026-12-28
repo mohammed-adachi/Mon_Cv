@@ -9,12 +9,14 @@ vi.mock("@tauri-apps/plugin-sql", () => ({
 		load: async () => ({
 			execute: async (sql: string, values: unknown[] = []) => {
 				const stmt = sqlite.current?.prepare(sql);
+				if (!stmt) throw new Error("SQLite statement initialization failed");
 				if (values.length)
 					stmt.run(Object.fromEntries(values.map((value, i) => [`$${i + 1}`, value])) as Record<string, string>);
 				else stmt.run();
 			},
 			select: async (sql: string, values: unknown[] = []) => {
 				const stmt = sqlite.current?.prepare(sql);
+				if (!stmt) throw new Error("SQLite statement initialization failed");
 				return values.length
 					? stmt.all(Object.fromEntries(values.map((value, i) => [`$${i + 1}`, value])) as Record<string, string>)
 					: stmt.all();

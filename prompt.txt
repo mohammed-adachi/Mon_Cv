@@ -1,0 +1,11 @@
+Corrige les erreurs TS18048 : 'stmt' is possibly 'undefined' dans apps/web/src/libs/offline/database.test.ts, lignes 13, 14, 19 et 20. Ajoute une vérification explicite if (!stmt) throw new Error('SQLite statement initialization failed'); après chaque déclaration de stmt, dans execute et select. Ne désactive pas TypeScript et ne supprime pas les tests. Exécute pnpm --filter web typecheck puis pnpm --filter web test src/libs/offline/database.test.ts.
+pnpm --filter web typecheck
+
+
+pnpm --filter web test src/libs/offline/database.test.ts
+
+
+Si les deux commandes réussissent :
+git add .
+git commit -m "fix: SQLite statement TypeScript errors"
+git push origin main
