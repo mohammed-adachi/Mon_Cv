@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { Component, useEffect } from "react";
 import ReactDOM from "react-dom/client";
@@ -47,7 +49,9 @@ export async function mount() {
 	root.render(
 		<Ready>
 			<StartupErrorBoundary>
-				<RouterProvider router={router} />
+				<I18nProvider i18n={i18n}>
+					<RouterProvider router={router} />
+				</I18nProvider>
 			</StartupErrorBoundary>
 		</Ready>,
 	);

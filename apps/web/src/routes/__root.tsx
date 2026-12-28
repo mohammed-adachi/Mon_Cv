@@ -5,8 +5,6 @@ import type { Locale } from "@reactive-resume/utils/locale";
 import type { QueryClient } from "@tanstack/react-query";
 import type { orpc } from "@/libs/orpc/client";
 import type { Theme } from "@/libs/theme";
-import { i18n } from "@lingui/core";
-import { I18nProvider } from "@lingui/react";
 import { IconContext } from "@phosphor-icons/react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -151,30 +149,28 @@ function RootComponent() {
 			<QueryClientProvider client={queryClient}>
 				<MotionConfig reducedMotion="user">
 					<LazyMotion features={domAnimation}>
-						<I18nProvider i18n={i18n}>
-							<IconContext.Provider value={iconContextValue}>
-								<ThemeProvider theme={theme}>
-									<HotkeysProvider>
-										<DirectionProvider>
-											<TooltipProvider>
-												<ConfirmDialogProvider>
-													<PromptDialogProvider>
-														<Outlet />
+						<IconContext.Provider value={iconContextValue}>
+							<ThemeProvider theme={theme}>
+								<HotkeysProvider>
+									<DirectionProvider>
+										<TooltipProvider>
+											<ConfirmDialogProvider>
+												<PromptDialogProvider>
+													<Outlet />
 
-														<DonationToast />
-														<DialogManager />
-														{!isOfflineMode() && <CommandPalette />}
-														<Toaster richColors position="bottom-right" />
+													<DonationToast />
+													<DialogManager />
+													{!isOfflineMode() && <CommandPalette />}
+													<Toaster richColors position="bottom-right" />
 
-														{import.meta.env.DEV && <BreakpointIndicator />}
-													</PromptDialogProvider>
-												</ConfirmDialogProvider>
-											</TooltipProvider>
-										</DirectionProvider>
-									</HotkeysProvider>
-								</ThemeProvider>
-							</IconContext.Provider>
-						</I18nProvider>
+													{import.meta.env.DEV && <BreakpointIndicator />}
+												</PromptDialogProvider>
+											</ConfirmDialogProvider>
+										</TooltipProvider>
+									</DirectionProvider>
+								</HotkeysProvider>
+							</ThemeProvider>
+						</IconContext.Provider>
 					</LazyMotion>
 				</MotionConfig>
 			</QueryClientProvider>
