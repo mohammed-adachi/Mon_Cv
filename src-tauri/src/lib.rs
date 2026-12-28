@@ -157,6 +157,7 @@ fn setup_desktop_server(app: &tauri::App) -> Result<(), Box<dyn std::error::Erro
 	Ok(())
 }
 
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
 	let builder = tauri::Builder::default();
 
