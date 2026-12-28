@@ -1,5 +1,8 @@
 {
 	"$schema": "https://raw.githubusercontent.com/nicolasgarcia214/tauri-v2-schema/refs/heads/main/tauri.conf.json",
+	"build": {
+		"beforeBuildCommand": ""
+	},
 	"app": {
 		"windows": [
 			{
