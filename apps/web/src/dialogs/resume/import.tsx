@@ -28,6 +28,7 @@ import { cn } from "@reactive-resume/utils/style";
 import { Combobox } from "@/components/ui/combobox";
 import { useFormBlocker } from "@/hooks/use-form-blocker";
 import { getOrpcErrorMessage } from "@/libs/error-message";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { client, orpc } from "@/libs/orpc/client";
 import { useAppForm } from "@/libs/tanstack-form";
 import { useDialogStore } from "../store";
@@ -107,6 +108,10 @@ export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 		validators: { onSubmit: formSchema },
 		onSubmit: async ({ value }) => {
 			if (value.type === "" || !value.file) return;
+			if (isOfflineMode() && (value.type === "pdf" || value.type === "docx")) {
+				toast.error("Import PDF/DOCX par IA indisponible hors ligne. Importez un JSON.");
+				return;
+			}
 
 			setIsImporting(true);
 
@@ -304,7 +309,7 @@ export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 													</div>
 												),
 											},
-										]}
+										].filter((option) => !isOfflineMode() || (option.value !== "pdf" && option.value !== "docx"))}
 									/>
 								}
 							/>

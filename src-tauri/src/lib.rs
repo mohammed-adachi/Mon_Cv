@@ -161,6 +161,12 @@ fn setup_desktop_server(app: &tauri::App) -> Result<(), Box<dyn std::error::Erro
 pub fn run() {
 	let builder = tauri::Builder::default();
 
+	#[cfg(target_os = "android")]
+	let builder = builder
+		.plugin(tauri_plugin_sql::Builder::default().build())
+		.plugin(tauri_plugin_fs::init())
+		.plugin(tauri_plugin_dialog::init());
+
 	#[cfg(desktop)]
 	let builder = builder
 		.plugin(tauri_plugin_shell::init())

@@ -5,9 +5,10 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { buildDocx } from "@reactive-resume/docx";
 import { Button } from "@reactive-resume/ui/components/button";
-import { downloadWithAnchor, generateFilename } from "@reactive-resume/utils/file";
+import { generateFilename } from "@reactive-resume/utils/file";
 import { useResume } from "@/features/resume/builder/draft";
 import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
+import { saveResumeFile } from "@/libs/offline/export";
 import { SectionBase } from "../shared/section-base";
 
 export function ExportSectionBuilder() {
@@ -16,13 +17,17 @@ export function ExportSectionBuilder() {
 	const [isPrinting, setIsPrinting] = useState(false);
 	const resume = resumeData;
 
-	const onDownloadJSON = useCallback(() => {
+	const onDownloadJSON = useCallback(async () => {
 		if (!resume) return;
 		const filename = generateFilename(resume.name, "json");
 		const jsonString = JSON.stringify(resume.data, null, 2);
 		const blob = new Blob([jsonString], { type: "application/json" });
 
-		downloadWithAnchor(blob, filename);
+		try {
+			await saveResumeFile(blob, filename);
+		} catch (error) {
+			toast.error(String(error));
+		}
 	}, [resume]);
 
 	const onDownloadDOCX = useCallback(async () => {
@@ -31,7 +36,7 @@ export function ExportSectionBuilder() {
 
 		try {
 			const blob = await buildDocx(resume.data);
-			downloadWithAnchor(blob, filename);
+			await saveResumeFile(blob, filename);
 		} catch {
 			toast.error(t`There was a problem while generating the DOCX, please try again.`);
 		}
@@ -45,7 +50,7 @@ export function ExportSectionBuilder() {
 		setIsPrinting(true);
 		try {
 			const blob = await createResumePdfBlob(resume.data);
-			downloadWithAnchor(blob, filename);
+			await saveResumeFile(blob, filename);
 		} catch {
 			toast.error(t`There was a problem while generating the PDF, please try again.`);
 		} finally {

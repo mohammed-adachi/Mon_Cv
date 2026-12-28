@@ -301,3 +301,13 @@ export function buildResumeFontFamily(fontFamily: string) {
 		.map(toCSSFontFamilyToken)
 		.join(", ");
 }
+
+/** Replace the remote catalog before the first render of the Android offline app. */
+export function configureOfflineFonts(fonts: WebFont[]) {
+	webFontList.splice(0, webFontList.length, ...fonts);
+	webFontMap.clear();
+	fontMap.clear();
+	for (const font of fonts) webFontMap.set(font.family, font);
+	fontList.splice(0, fontList.length, ...orderFonts([...standardFontList, ...fonts]));
+	for (const font of fontList) fontMap.set(font.family, font);
+}

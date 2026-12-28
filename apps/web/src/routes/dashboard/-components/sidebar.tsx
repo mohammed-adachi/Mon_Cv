@@ -32,6 +32,7 @@ import {
 import { getInitials } from "@reactive-resume/utils/string";
 import { Copyright } from "@/components/ui/copyright";
 import { UserDropdownMenu } from "@/features/user/dropdown-menu";
+import { isOfflineMode } from "@/libs/is-tauri";
 
 type SidebarItem = {
 	icon: React.ReactNode;
@@ -141,7 +142,13 @@ export function DashboardSidebar() {
 						<Trans>Settings</Trans>
 					</SidebarGroupLabel>
 					<SidebarGroupContent>
-						<SidebarItemList items={settingsSidebarItems} />
+						<SidebarItemList
+							items={
+								isOfflineMode()
+									? settingsSidebarItems.filter((item) => item.href === "/dashboard/settings/preferences")
+									: settingsSidebarItems
+							}
+						/>
 					</SidebarGroupContent>
 				</SidebarGroup>
 			</SidebarContent>

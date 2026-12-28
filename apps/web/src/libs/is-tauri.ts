@@ -10,16 +10,12 @@ export function isAndroid(): boolean {
 	return typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
 }
 
+export function isOfflineMode(): boolean {
+	return import.meta.env.MODE === "android" || (isTauri() && isAndroid());
+}
+
 export function getApiOrigin(): string {
-	if (import.meta.env.MODE === "android" || (isTauri() && isAndroid())) {
-		if (!configuredApiOrigin)
-			throw new Error("VITE_API_URL manquante : configurez le serveur HTTPS dans GitHub Actions.");
-		const url = new URL(configuredApiOrigin);
-		if (url.protocol !== "https:" || url.origin !== configuredApiOrigin) {
-			throw new Error("VITE_API_URL doit être une origine HTTPS, sans chemin.");
-		}
-		return url.origin;
-	}
+	if (isOfflineMode()) return "";
 	if (configuredApiOrigin) return configuredApiOrigin;
 	if (!isTauri()) return "";
 	return LOCAL_API_ORIGIN;

@@ -10,7 +10,7 @@ import { I18nProvider } from "@lingui/react";
 import { IconContext } from "@phosphor-icons/react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createRootRouteWithContext, HeadContent, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet, redirect } from "@tanstack/react-router";
 import { domAnimation, LazyMotion, MotionConfig } from "motion/react";
 import { useEffect, useMemo } from "react";
 import { DirectionProvider } from "@reactive-resume/ui/components/direction";
@@ -23,6 +23,7 @@ import { CommandPalette } from "@/features/command-palette";
 import { ThemeProvider } from "@/features/theme/provider";
 import { ConfirmDialogProvider } from "@/hooks/use-confirm";
 import { PromptDialogProvider } from "@/hooks/use-prompt";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { getLocale, isRTL, loadLocale } from "@/libs/locale";
 import { getTheme } from "@/libs/theme";
 
@@ -80,39 +81,52 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			],
 		};
 	},
-	beforeLoad: async ({ context }) => {
+	beforeLoad: async ({ context, location }) => {
+		if (isOfflineMode()) {
+			const path = location.pathname;
+			const allowed =
+				path === "/dashboard" ||
+				path === "/dashboard/" ||
+				path.startsWith("/dashboard/resumes") ||
+				path === "/dashboard/settings/preferences" ||
+				path.startsWith("/builder/");
+			if (!allowed)
+				throw redirect({ to: "/dashboard/resumes", search: { tags: [], sort: "lastUpdatedAt" }, replace: true });
+		}
 		const theme = getTheme();
 		const locale = getLocale();
 		const flags = context.flags;
 
 		await loadLocale(locale);
 
-		const session = {
-			user: {
-				id: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
-				name: "Guest",
-				email: "guest@local.dev",
-				emailVerified: true,
-				image: null,
-				username: "guest",
-				displayUsername: "Guest",
-				twoFactorEnabled: false,
-				createdAt: new Date(),
-				updatedAt: new Date(),
-				banned: false,
-				role: "user",
-			},
-			session: {
-				id: "guest-session",
-				userId: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
-				expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-				createdAt: new Date(),
-				updatedAt: new Date(),
-				token: "guest-token",
-				ipAddress: null,
-				userAgent: null,
-			},
-		} satisfies AuthSession;
+		const session = isOfflineMode()
+			? context.session
+			: ({
+					user: {
+						id: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
+						name: "Guest",
+						email: "guest@local.dev",
+						emailVerified: true,
+						image: null,
+						username: "guest",
+						displayUsername: "Guest",
+						twoFactorEnabled: false,
+						createdAt: new Date(),
+						updatedAt: new Date(),
+						banned: false,
+						role: "user",
+					},
+					session: {
+						id: "guest-session",
+						userId: "cd0cc78f-bc79-4e5b-b8c8-324741cdbda5",
+						expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+						createdAt: new Date(),
+						updatedAt: new Date(),
+						token: "guest-token",
+						ipAddress: null,
+						userAgent: null,
+					},
+				} satisfies AuthSession);
 
 		return { theme, locale, session, flags };
 	},
@@ -149,7 +163,7 @@ function RootComponent() {
 
 														<DonationToast />
 														<DialogManager />
-														<CommandPalette />
+														{!isOfflineMode() && <CommandPalette />}
 														<Toaster richColors position="bottom-right" />
 
 														{import.meta.env.DEV && <BreakpointIndicator />}

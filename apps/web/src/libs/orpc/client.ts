@@ -4,7 +4,8 @@ import { createORPCClient, onError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-import { apiUrl, getApiOrigin, isAndroid, isTauri } from "../is-tauri";
+import { apiUrl, getApiOrigin, isAndroid, isOfflineMode, isTauri } from "../is-tauri";
+import { createOfflineClient } from "../offline/client";
 
 const getRpcUrl = () => {
 	if (typeof window === "undefined") return "http://localhost:3000/api/rpc";
@@ -48,7 +49,7 @@ const createRpcClient = (): RouterClient<typeof router> => {
 	return createORPCClient(link);
 };
 
-export const client = createRpcClient();
+export const client = isOfflineMode() ? createOfflineClient() : createRpcClient();
 
 const createStreamClient = (): RouterClient<typeof router> => {
 	const link = new RPCLink({
@@ -65,7 +66,7 @@ const createStreamClient = (): RouterClient<typeof router> => {
 	return createORPCClient(link);
 };
 
-export const streamClient = createStreamClient();
+export const streamClient = isOfflineMode() ? client : createStreamClient();
 
 export const orpc = createTanstackQueryUtils(client);
 

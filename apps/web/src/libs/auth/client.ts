@@ -12,7 +12,8 @@ import {
 	usernameClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-import { apiUrl, getApiOrigin } from "../is-tauri";
+import { apiUrl, getApiOrigin, isOfflineMode } from "../is-tauri";
+import { offlineSession } from "../offline/session";
 
 const getAuthClient = () => {
 	const baseURL = getApiOrigin() ? apiUrl("") : undefined;
@@ -22,6 +23,13 @@ const getAuthClient = () => {
 		fetchOptions: {
 			credentials: "include",
 			timeout: 8000,
+			...(isOfflineMode()
+				? {
+						customFetchImpl: async () => {
+							throw new Error("Authentification distante désactivée hors ligne.");
+						},
+					}
+				: {}),
 		},
 		plugins: [
 			dashClient(),
@@ -46,3 +54,6 @@ const getAuthClient = () => {
 };
 
 export const authClient = getAuthClient();
+
+// The choice is stable for the lifetime of this build; local sessions never fetch.
+export const useAppSession = isOfflineMode() ? () => ({ data: offlineSession }) : authClient.useSession;

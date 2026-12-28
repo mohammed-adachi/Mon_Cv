@@ -23,11 +23,13 @@ import { useCopyToClipboard } from "usehooks-ts";
 import { buildDocx } from "@reactive-resume/docx";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
-import { downloadWithAnchor, generateFilename } from "@reactive-resume/utils/file";
+import { generateFilename } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { useCurrentResume } from "@/features/resume/builder/draft";
 import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
-import { authClient } from "@/libs/auth/client";
+import { useAppSession } from "@/libs/auth/client";
+import { isOfflineMode } from "@/libs/is-tauri";
+import { saveResumeFile } from "@/libs/offline/export";
 
 type BuilderDockProps = {
 	pageLayout: BuilderPreviewPageLayout;
@@ -35,7 +37,7 @@ type BuilderDockProps = {
 };
 
 export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps) {
-	const { data: session } = authClient.useSession();
+	const { data: session } = useAppSession();
 	const resume = useCurrentResume();
 	const navigate = useNavigate();
 
@@ -60,7 +62,11 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 		const jsonString = JSON.stringify(resume.data, null, 2);
 		const blob = new Blob([jsonString], { type: "application/json" });
 
-		downloadWithAnchor(blob, filename);
+		try {
+			await saveResumeFile(blob, filename);
+		} catch (error) {
+			toast.error(String(error));
+		}
 	}, [resume]);
 
 	const onDownloadDOCX = useCallback(async () => {
@@ -69,7 +75,7 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 
 		try {
 			const blob = await buildDocx(resume.data);
-			downloadWithAnchor(blob, filename);
+			await saveResumeFile(blob, filename);
 		} catch {
 			toast.error(t`There was a problem while generating the DOCX, please try again.`);
 		}
@@ -85,7 +91,7 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 
 		try {
 			const blob = await createResumePdfBlob(resume.data);
-			downloadWithAnchor(blob, filename);
+			await saveResumeFile(blob, filename);
 		} catch {
 			toast.error(t`There was a problem while generating the PDF, please try again.`);
 		} finally {
@@ -111,16 +117,18 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 					title={t`Toggle page stacking`}
 					onClick={onTogglePageLayout}
 				/>
-				<DockIcon
-					icon={ChatCircleDotsIcon}
-					title={t`Open AI agent`}
-					onClick={() => {
-						if (!resume) return;
-						void navigate({ to: "/agent/new", search: { resumeId: resume.id } });
-					}}
-				/>
+				{!isOfflineMode() && (
+					<DockIcon
+						icon={ChatCircleDotsIcon}
+						title={t`Open AI agent`}
+						onClick={() => {
+							if (!resume) return;
+							void navigate({ to: "/agent/new", search: { resumeId: resume.id } });
+						}}
+					/>
+				)}
 				<div className="mx-1 h-8 w-px bg-border" />
-				<DockIcon icon={LinkSimpleIcon} title={t`Copy URL`} onClick={() => onCopyUrl()} />
+				{!isOfflineMode() && <DockIcon icon={LinkSimpleIcon} title={t`Copy URL`} onClick={() => onCopyUrl()} />}
 				<DockIcon icon={FileJsIcon} title={t`Download JSON`} onClick={() => onDownloadJSON()} />
 				<DockIcon icon={FileDocIcon} title={t`Download DOCX`} onClick={() => onDownloadDOCX()} />
 				<DockIcon

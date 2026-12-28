@@ -5,6 +5,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { ScrollArea } from "@reactive-resume/ui/components/scroll-area";
 import { Separator } from "@reactive-resume/ui/components/separator";
 import { Copyright } from "@/components/ui/copyright";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { getSectionIcon, getSectionTitle, rightSidebarSections } from "@/libs/resume/section";
 import { BuilderSidebarEdge } from "../../-components/edge";
 import { useBuilderSidebar } from "../../-store/sidebar";
@@ -19,6 +20,10 @@ import { SharingSectionBuilder } from "./sections/sharing";
 import { StatisticsSectionBuilder } from "./sections/statistics";
 import { TemplateSectionBuilder } from "./sections/template";
 import { TypographySectionBuilder } from "./sections/typography";
+
+const visibleSections = rightSidebarSections.filter(
+	(section) => !isOfflineMode() || (section !== "sharing" && section !== "statistics"),
+);
 
 function getSectionComponent(type: RightSidebarSection) {
 	return match(type)
@@ -48,7 +53,7 @@ export function BuilderSidebarRight() {
 				className="@container h-[calc(100svh-3.5rem)] overflow-hidden bg-background sm:me-12"
 			>
 				<div className="space-y-4 p-4">
-					{rightSidebarSections.map((section) => (
+					{visibleSections.map((section) => (
 						<Fragment key={section}>
 							{getSectionComponent(section)}
 							<Separator />
@@ -84,7 +89,7 @@ function SidebarEdge({ scrollAreaRef }: SidebarEdgeProps) {
 		<BuilderSidebarEdge side="right">
 			<div className="no-scrollbar min-h-0 w-full flex-1 overflow-y-auto overflow-x-hidden">
 				<div className="flex min-h-full flex-col items-center justify-center gap-y-2">
-					{rightSidebarSections.map((section) => (
+					{visibleSections.map((section) => (
 						<Button
 							key={section}
 							size="icon"

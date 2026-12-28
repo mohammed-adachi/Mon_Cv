@@ -13,7 +13,7 @@ import { Switch } from "@reactive-resume/ui/components/switch";
 import { useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
 import { useConfirm } from "@/hooks/use-confirm";
 import { usePrompt } from "@/hooks/use-prompt";
-import { authClient } from "@/libs/auth/client";
+import { useAppSession } from "@/libs/auth/client";
 import { orpc } from "@/libs/orpc/client";
 import { SectionBase } from "../shared/section-base";
 
@@ -21,7 +21,7 @@ export function SharingSectionBuilder() {
 	const prompt = usePrompt();
 	const confirm = useConfirm();
 	const [_, copyToClipboard] = useCopyToClipboard();
-	const { data: session } = authClient.useSession();
+	const { data: session } = useAppSession();
 	const resume = useCurrentResume();
 	const patchResume = usePatchResume();
 

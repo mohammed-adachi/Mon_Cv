@@ -2,11 +2,6 @@ name: Android APK
 
 on:
   workflow_dispatch:
-    inputs:
-      diagnostic_only:
-        description: "Build diagnostic APK even when VITE_API_URL is missing"
-        type: boolean
-        default: false
   push:
     tags:
       - "v*"
@@ -20,7 +15,7 @@ env:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
 
     steps:
       - name: Checkout Repository
@@ -41,6 +36,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+
+      - name: Resolve Android Rust Dependencies
+        run: cargo update --workspace --manifest-path src-tauri/Cargo.toml
 
       - name: Cache Rust
         uses: Swatinem/rust-cache@v2
@@ -93,15 +91,12 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Configure Android API and CSP
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
-          ANDROID_DIAGNOSTIC_ONLY: ${{ inputs.diagnostic_only }}
-        run: node scripts/configure-android-api.mjs
+      - name: Check Offline Database and TypeScript
+        run: |
+          pnpm --filter web typecheck
+          pnpm --filter web test src/libs/offline/database.test.ts
 
-      - name: Build Web App
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+      - name: Build Offline Web App
         run: pnpm build:web:android
 
       - name: Verify Web Bundle
@@ -109,6 +104,7 @@ jobs:
           test -s apps/web/dist/index.html
           test -s apps/web/dist/boot-diagnostics.js
           test -d apps/web/dist/assets
+          test -s apps/web/dist/fonts/offline/manifest.json
 
       - name: Initialize Android Project
         run: |
@@ -118,7 +114,6 @@ jobs:
 
       - name: Build Android APK (Debug)
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
           CARGO_INCREMENTAL: "0"
           RUST_BACKTRACE: "1"
           GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false"
@@ -127,7 +122,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: moncv-android-debug-apk
+          name: moncv-android-offline-debug-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14

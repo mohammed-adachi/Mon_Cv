@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { immer } from "zustand/middleware/immer";
 import { create } from "zustand/react";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { orpc, streamClient } from "@/libs/orpc/client";
 
 export type Resume = {
@@ -59,7 +60,7 @@ type ResumeUpdateSubscriptionOptions = {
 	onError?: (error: unknown) => void;
 };
 
-const SAVE_DEBOUNCE_MS = 500;
+const SAVE_DEBOUNCE_MS = isOfflineMode() ? 0 : 500;
 const runtimes = new Map<string, Runtime>();
 
 let lockedToastId: string | number | undefined;
@@ -82,6 +83,7 @@ function createResumeUpdateEventIterator(resumeId: string) {
 
 function setRuntimeBaseline(resume: Resume) {
 	const runtime = getRuntime(resume.id);
+	if (isOfflineMode() && (runtime.isSaving || runtime.pendingResume)) return;
 	runtime.hasPendingLocalChanges = false;
 	runtime.pendingResume = undefined;
 }
@@ -112,7 +114,7 @@ async function flushResumeSave(id: string) {
 			useResumeStore.getState().replaceResumeFromServer(updated);
 		} else {
 			runtime.hasPendingLocalChanges = true;
-			useResumeStore.getState().mergeResumeMetadata(updated);
+			if (currentResume?.id === submitted.id) useResumeStore.getState().mergeResumeMetadata(updated);
 
 			if (!runtime.pendingResume && currentResume?.id === submitted.id && !isEqual(currentResume.data, submittedData)) {
 				runtime.syncResume.cancel();
@@ -194,20 +196,21 @@ function cleanupRuntime(id: string) {
 	if (!runtime) return;
 
 	runtime.syncResume.flush();
-	runtime.abortController.abort();
+	if (!isOfflineMode()) runtime.abortController.abort();
 
 	if (runtime.beforeUnloadHandler && typeof window !== "undefined") {
 		window.removeEventListener("beforeunload", runtime.beforeUnloadHandler);
 	}
 
-	runtimes.delete(id);
+	if (!isOfflineMode()) runtimes.delete(id);
 }
 
 function syncCurrentResume(id: string) {
 	const resume = useResumeStore.getState().resume;
 	if (!resume || resume.id !== id) return;
 
-	getRuntime(id).syncResume(resume);
+	if (isOfflineMode()) queueResumeSave(resume);
+	else getRuntime(id).syncResume(resume);
 }
 
 export const useResumeStore = create<ResumeStore>()(
@@ -361,7 +364,7 @@ export function useResumeUpdateSubscription({ resumeId, onUpdate, onError }: Res
 	const [_retryNonce, setRetryNonce] = useState(0);
 
 	useEffect(() => {
-		if (!resumeId) return;
+		if (!resumeId || isOfflineMode()) return;
 
 		let didCancel = false;
 		let retryTimer: number | undefined;

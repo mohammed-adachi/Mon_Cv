@@ -20,8 +20,9 @@ import {
 	DropdownMenuTrigger,
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { useTheme } from "@/features/theme/provider";
-import { authClient } from "@/libs/auth/client";
+import { authClient, useAppSession } from "@/libs/auth/client";
 import { getReadableErrorMessage } from "@/libs/error-message";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { isLocale, loadLocale, localeMap, setLocaleCookie } from "@/libs/locale";
 import { isTheme } from "@/libs/theme";
 
@@ -34,7 +35,7 @@ export function UserDropdownMenu({ children }: Props) {
 	const router = useRouter();
 	const { i18n } = useLingui();
 	const { theme, setTheme } = useTheme();
-	const { data: session } = authClient.useSession();
+	const { data: session } = useAppSession();
 
 	const handleThemeChange = (value: string) => {
 		if (!isTheme(value)) return;
@@ -116,12 +117,15 @@ export function UserDropdownMenu({ children }: Props) {
 					</DropdownMenuSub>
 				</DropdownMenuGroup>
 
-				<DropdownMenuSeparator />
-
-				<DropdownMenuItem onClick={handleLogout}>
-					<SignOutIcon />
-					<Trans comment="User menu action to sign out of current account">Logout</Trans>
-				</DropdownMenuItem>
+				{!isOfflineMode() && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem onClick={handleLogout}>
+							<SignOutIcon />
+							<Trans comment="User menu action to sign out of current account">Logout</Trans>
+						</DropdownMenuItem>
+					</>
+				)}
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

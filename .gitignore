@@ -63,3 +63,6 @@ src-tauri/gen/
 
 # Git Hooks
 .vite-hooks/
+
+# Generated bundled offline fonts
+/apps/web/public/fonts/offline/

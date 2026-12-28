@@ -42,7 +42,7 @@ function RouteComponent() {
 	const navigate = useNavigate({ from: Route.fullPath });
 
 	const { data: allTags } = useQuery(orpc.resume.tags.list.queryOptions());
-	const { data: resumes } = useQuery(orpc.resume.list.queryOptions({ input: { tags, sort } }));
+	const { data: resumes, error, isError, refetch } = useQuery(orpc.resume.list.queryOptions({ input: { tags, sort } }));
 
 	const tagOptions = useMemo(() => {
 		if (!allTags) return [];
@@ -119,7 +119,21 @@ function RouteComponent() {
 				</Tabs>
 			</div>
 
-			{view === "list" ? <ListView resumes={resumes ?? []} /> : <GridView resumes={resumes ?? []} />}
+			{isError ? (
+				<div role="alert" className="rounded-md border border-destructive p-4">
+					<p>
+						<Trans>Could not load resumes.</Trans>
+					</p>
+					<p className="break-words text-sm">{error?.message}</p>
+					<button type="button" className="mt-2 underline" onClick={() => void refetch()}>
+						<Trans>Retry</Trans>
+					</button>
+				</div>
+			) : view === "list" ? (
+				<ListView resumes={resumes ?? []} />
+			) : (
+				<GridView resumes={resumes ?? []} />
+			)}
 		</div>
 	);
 }
