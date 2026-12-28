@@ -1,0 +1,7 @@
+{
+	"identifier": "android",
+	"description": "Capabilities for MonCV on Android (no local Node.js sidecar)",
+	"platforms": ["android"],
+	"windows": ["main"],
+	"permissions": ["core:default"]
+}

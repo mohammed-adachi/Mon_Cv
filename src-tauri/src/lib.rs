@@ -1,10 +1,17 @@
+#[cfg(desktop)]
 use std::net::TcpStream;
+#[cfg(desktop)]
 use std::path::PathBuf;
+#[cfg(desktop)]
 use std::sync::Mutex;
+#[cfg(desktop)]
 use std::time::Duration;
+#[cfg(desktop)]
 use tauri::Manager;
+#[cfg(desktop)]
 use tauri_plugin_shell::ShellExt;
 
+#[cfg(desktop)]
 struct ServerProcess(Mutex<Option<tauri_plugin_shell::process::CommandChild>>);
 
 #[tauri::command]
@@ -12,12 +19,14 @@ async fn get_server_port() -> u16 {
 	3001
 }
 
+#[cfg(desktop)]
 fn ensure_dir(dir: &std::path::Path) {
 	if !dir.exists() {
 		std::fs::create_dir_all(dir).expect("failed to create data directory");
 	}
 }
 
+#[cfg(desktop)]
 fn find_server_entry(app: &tauri::App) -> PathBuf {
 	// In dev mode, search relative to the workspace root
 	// resource_dir() is e.g. src-tauri/target/debug, we need 3 levels up
@@ -61,80 +70,102 @@ fn find_server_entry(app: &tauri::App) -> PathBuf {
 	);
 }
 
-pub fn run() {
-	tauri::Builder::default()
-		.plugin(tauri_plugin_shell::init())
-		.manage(ServerProcess(Mutex::new(None)))
-		.invoke_handler(tauri::generate_handler![get_server_port])
-		.setup(|app| {
-			let server_entry = find_server_entry(app);
-			let is_ts = server_entry.extension().is_some_and(|e| e == "ts");
+#[cfg(desktop)]
+fn resolve_auth_secret() -> String {
+	if let Ok(secret) = std::env::var("AUTH_SECRET") {
+		let trimmed = secret.trim();
+		if !trimmed.is_empty() {
+			return trimmed.to_string();
+		}
+	}
 
-			let shell = app.shell();
-			let mut cmd = shell.command("node");
+	let mut bytes = [0u8; 32];
+	getrandom::fill(&mut bytes).expect("failed to generate a secure AUTH_SECRET");
+	bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
 
-			if is_ts {
-				// Dev mode: run via tsx for TypeScript
-				cmd = shell.command("pnpm");
-				cmd = cmd.arg("tsx").arg(server_entry.to_string_lossy().to_string());
-			} else {
-				cmd = cmd.arg(server_entry.to_string_lossy().to_string());
-			}
+#[cfg(desktop)]
+fn setup_desktop_server(app: &tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+	let server_entry = find_server_entry(app);
+	let is_ts = server_entry.extension().is_some_and(|e| e == "ts");
 
-			// Determine data directory (user's local app data)
-			let data_dir = dirs::data_local_dir()
-				.map(|d| d.join("moncv"))
-				.unwrap_or_else(|| PathBuf::from(std::env::temp_dir()).join("moncv"));
-			ensure_dir(&data_dir);
-			ensure_dir(&data_dir.join("data"));
+	let shell = app.shell();
+	let mut cmd = shell.command("node");
 
-			let app_url = "http://localhost:3001";
-			let database_url = data_dir.join("data").join("app.db").to_string_lossy().to_string();
-			let local_storage_path = data_dir.join("data").join("uploads").to_string_lossy().to_string();
-			let auth_secret = std::env::var("AUTH_SECRET").unwrap_or_else(|_| "dev-secret-change-in-production-1234567890".to_string());
+	if is_ts {
+		// Dev mode: run via tsx for TypeScript
+		cmd = shell.command("pnpm");
+		cmd = cmd.arg("tsx").arg(server_entry.to_string_lossy().to_string());
+	} else {
+		cmd = cmd.arg(server_entry.to_string_lossy().to_string());
+	}
 
-			cmd = cmd
-				.env("NODE_ENV", "production")
-				.env("PORT", "3001")
-				.env("SERVER_PORT", "3001")
-				.env("APP_URL", &app_url)
-				.env("DATABASE_URL", &database_url)
-				.env("AUTH_SECRET", &auth_secret)
-				.env("LOCAL_STORAGE_PATH", &local_storage_path);
+	// Determine data directory (user's local app data)
+	let data_dir = dirs::data_local_dir()
+		.map(|d| d.join("moncv"))
+		.unwrap_or_else(|| PathBuf::from(std::env::temp_dir()).join("moncv"));
+	ensure_dir(&data_dir);
+	ensure_dir(&data_dir.join("data"));
 
-			let (mut rx, child) = cmd.spawn().expect("failed to spawn server process");
+	let app_url = "http://localhost:3001";
+	let database_url = data_dir.join("data").join("app.db").to_string_lossy().to_string();
+	let local_storage_path = data_dir.join("data").join("uploads").to_string_lossy().to_string();
+	let auth_secret = resolve_auth_secret();
 
-			app.state::<ServerProcess>().0.lock().unwrap().replace(child);
+	cmd = cmd
+		.env("NODE_ENV", "production")
+		.env("PORT", "3001")
+		.env("SERVER_PORT", "3001")
+		.env("APP_URL", &app_url)
+		.env("DATABASE_URL", &database_url)
+		.env("AUTH_SECRET", &auth_secret)
+		.env("LOCAL_STORAGE_PATH", &local_storage_path);
 
-			// Wait for server to be ready before showing the window
-			let addr = "127.0.0.1:3001";
-			for i in 0..30 {
-				if TcpStream::connect_timeout(&addr.parse().unwrap(), Duration::from_millis(500)).is_ok() {
-					println!("[tauri] server ready after ~{}s", i + 1);
+	let (mut rx, child) = cmd.spawn().expect("failed to spawn server process");
+
+	app.state::<ServerProcess>().0.lock().unwrap().replace(child);
+
+	// Wait for server to be ready before showing the window
+	let addr = "127.0.0.1:3001";
+	for i in 0..30 {
+		if TcpStream::connect_timeout(&addr.parse().unwrap(), Duration::from_millis(500)).is_ok() {
+			println!("[tauri] server ready after ~{}s", i + 1);
+			break;
+		}
+		std::thread::sleep(Duration::from_secs(1));
+	}
+
+	tauri::async_runtime::spawn(async move {
+		use tauri_plugin_shell::process::CommandEvent;
+		while let Some(event) = rx.recv().await {
+			match event {
+				CommandEvent::Stdout(line) => {
+					println!("[server] {}", String::from_utf8_lossy(&line));
+				}
+				CommandEvent::Stderr(line) => {
+					eprintln!("[server:err] {}", String::from_utf8_lossy(&line));
+				}
+				CommandEvent::Terminated(payload) => {
+					eprintln!("[server] process terminated: {:?}", payload);
 					break;
 				}
-				std::thread::sleep(Duration::from_secs(1));
+				_ => {}
 			}
+		}
+	});
 
-			tauri::async_runtime::spawn(async move {
-				use tauri_plugin_shell::process::CommandEvent;
-				while let Some(event) = rx.recv().await {
-					match event {
-						CommandEvent::Stdout(line) => {
-							println!("[server] {}", String::from_utf8_lossy(&line));
-						}
-						CommandEvent::Stderr(line) => {
-							eprintln!("[server:err] {}", String::from_utf8_lossy(&line));
-						}
-						CommandEvent::Terminated(payload) => {
-							eprintln!("[server] process terminated: {:?}", payload);
-							break;
-						}
-						_ => {}
-					}
-				}
-			});
+	Ok(())
+}
 
+pub fn run() {
+	let builder = tauri::Builder::default();
+
+	#[cfg(desktop)]
+	let builder = builder
+		.plugin(tauri_plugin_shell::init())
+		.manage(ServerProcess(Mutex::new(None)))
+		.setup(|app| {
+			setup_desktop_server(app)?;
 			Ok(())
 		})
 		.on_window_event(|window, event| {
@@ -145,7 +176,10 @@ pub fn run() {
 					}
 				}
 			}
-		})
+		});
+
+	builder
+		.invoke_handler(tauri::generate_handler![get_server_port])
 		.run(tauri::generate_context!())
 		.expect("error while running tauri application");
 }

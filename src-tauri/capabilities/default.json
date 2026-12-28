@@ -1,6 +1,7 @@
 {
 	"identifier": "default",
-	"description": "Default capabilities for MonCV",
+	"description": "Default capabilities for MonCV on desktop",
+	"platforms": ["linux", "macOS", "windows"],
 	"windows": ["main"],
 	"permissions": [
 		"core:default",

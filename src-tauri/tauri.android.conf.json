@@ -1,0 +1,20 @@
+{
+	"$schema": "https://raw.githubusercontent.com/nicolasgarcia214/tauri-v2-schema/refs/heads/main/tauri.conf.json",
+	"app": {
+		"windows": [
+			{
+				"title": "MonCV",
+				"width": 400,
+				"height": 800,
+				"resizable": true,
+				"fullscreen": false
+			}
+		],
+		"security": {
+			"csp": "default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self' https://TON-API-HTTPS; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://TON-API-HTTPS http://localhost:3001; font-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost data: blob: https://TON-API-HTTPS http://localhost:3001; worker-src 'self' blob:; frame-src 'self' blob:"
+		}
+	},
+	"bundle": {
+		"resources": []
+	}
+}

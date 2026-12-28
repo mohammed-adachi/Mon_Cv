@@ -59,7 +59,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ title },
 				{ charSet: "UTF-8" },
 				{ name: "description", content: description },
-				{ name: "viewport", content: "width=device-width, initial-scale=1" },
+				{ name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
 				// Meta Tags
 				{ name: "theme-color", content: "#09090B" },
 				{ name: "application-name", content: "MonCV" },

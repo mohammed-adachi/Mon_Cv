@@ -13,6 +13,21 @@ const env = {
 	PATH: `${nodeBin}:${process.env.PATH || ""}`,
 };
 
+const platform = process.env.TAURI_ENV_PLATFORM ?? "";
+const isMobile = platform === "android" || platform === "ios";
+
+if (isMobile) {
+	// Mobile builds use a remote API and do not embed the Node.js server.
+	console.log(`\n=== Building web app only (${platform}) ===`);
+	execSync("pnpm --filter web build", {
+		cwd: rootDir,
+		stdio: "inherit",
+		env,
+	});
+	console.log("\n=== Build complete ===");
+	process.exit(0);
+}
+
 // Build server + web using pnpm (resolves binaries correctly)
 // TURBO_FORCE=true ensures a fresh build regardless of cache
 console.log("\n=== Building packages ===");

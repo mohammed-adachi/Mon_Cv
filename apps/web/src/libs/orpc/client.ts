@@ -5,18 +5,30 @@ import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
 
-import { apiUrl, isTauri } from "../is-tauri";
+import { apiUrl, getApiOrigin } from "../is-tauri";
 
 const getRpcUrl = () => {
 	if (typeof window === "undefined") return "http://localhost:3000/api/rpc";
-	if (isTauri()) return apiUrl("/api/rpc");
+	const apiOrigin = getApiOrigin();
+	if (apiOrigin) return apiUrl("/api/rpc");
 	return `${window.location.origin}/api/rpc`;
+};
+
+const rpcFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+	try {
+		return await fetch(input, { ...init, credentials: "include" });
+	} catch (error) {
+		const target = getApiOrigin() || window.location.origin;
+		throw new Error(`API unreachable at ${target}. Check your network connection and VITE_API_URL.`, {
+			cause: error,
+		});
+	}
 };
 
 const createRpcClient = (): RouterClient<typeof router> => {
 	const link = new RPCLink({
 		url: getRpcUrl(),
-		fetch: (request, init) => fetch(request, { ...init, credentials: "include" }),
+		fetch: rpcFetch,
 		plugins: [
 			new BatchLinkPlugin({
 				mode: "streaming",
@@ -39,7 +51,7 @@ export const client = createRpcClient();
 const createStreamClient = (): RouterClient<typeof router> => {
 	const link = new RPCLink({
 		url: getRpcUrl(),
-		fetch: (request, init) => fetch(request, { ...init, credentials: "include" }),
+		fetch: rpcFetch,
 		interceptors: [
 			onError((error) => {
 				if (error instanceof DOMException && error.name === "AbortError") return;

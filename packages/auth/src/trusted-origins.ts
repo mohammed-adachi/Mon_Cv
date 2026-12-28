@@ -5,6 +5,7 @@ export function getTrustedOrigins(appUrl: string): string[] {
 		"http://127.0.0.1:3000",
 		"tauri://localhost",
 		"https://tauri.localhost",
+		"http://tauri.localhost",
 	]);
 
 	const configuredUrl = new URL(appUrl);
