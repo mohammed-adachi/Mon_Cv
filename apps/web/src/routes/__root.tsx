@@ -24,7 +24,6 @@ import { ThemeProvider } from "@/features/theme/provider";
 import { ConfirmDialogProvider } from "@/hooks/use-confirm";
 import { PromptDialogProvider } from "@/hooks/use-prompt";
 import { getLocale, isRTL, loadLocale } from "@/libs/locale";
-import { client } from "@/libs/orpc/client";
 import { getTheme } from "@/libs/theme";
 
 type RouterContext = {
@@ -81,12 +80,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 			],
 		};
 	},
-	beforeLoad: async () => {
-		const [theme, locale, flags] = await Promise.all([
-			getTheme(),
-			getLocale(),
-			client.flags.get(),
-		]);
+	beforeLoad: async ({ context }) => {
+		const theme = getTheme();
+		const locale = getLocale();
+		const flags = context.flags;
 
 		await loadLocale(locale);
 

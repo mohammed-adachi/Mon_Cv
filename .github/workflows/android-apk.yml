@@ -2,6 +2,11 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      diagnostic_only:
+        description: "Build diagnostic APK even when VITE_API_URL is missing"
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
@@ -88,10 +93,22 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Configure Android API and CSP
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
+          ANDROID_DIAGNOSTIC_ONLY: ${{ inputs.diagnostic_only }}
+        run: node scripts/configure-android-api.mjs
+
       - name: Build Web App
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL || secrets.VITE_API_URL }}
         run: pnpm build:web:android
+
+      - name: Verify Web Bundle
+        run: |
+          test -s apps/web/dist/index.html
+          test -s apps/web/dist/boot-diagnostics.js
+          test -d apps/web/dist/assets
 
       - name: Initialize Android Project
         run: |

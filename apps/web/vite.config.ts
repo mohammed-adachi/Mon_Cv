@@ -26,7 +26,8 @@ const serverProxy = serverPaths.reduce(
 	{} as Record<string, ProxyOptions>,
 );
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+	base: "/",
 	envDir: workspaceRoot,
 
 	resolve: {
@@ -38,6 +39,7 @@ export default defineConfig({
 	},
 
 	build: {
+		...(mode === "android" ? { target: "chrome111" } : {}),
 		chunkSizeWarningLimit: 10 * 1024, // 10 MB
 		rolldownOptions: {
 			external: ["bcrypt", "sharp", "@aws-sdk/client-s3", "ioredis", "linkedom"],
@@ -63,4 +65,4 @@ export default defineConfig({
 		lingui(),
 		babel({ presets: [reactCompilerPreset(), linguiTransformerBabelPreset()] }),
 	],
-});
+}));

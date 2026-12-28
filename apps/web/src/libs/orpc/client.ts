@@ -4,8 +4,7 @@ import { createORPCClient, onError } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { BatchLinkPlugin } from "@orpc/client/plugins";
 import { createTanstackQueryUtils } from "@orpc/tanstack-query";
-
-import { apiUrl, getApiOrigin } from "../is-tauri";
+import { apiUrl, getApiOrigin, isAndroid, isTauri } from "../is-tauri";
 
 const getRpcUrl = () => {
 	if (typeof window === "undefined") return "http://localhost:3000/api/rpc";
@@ -29,12 +28,15 @@ const createRpcClient = (): RouterClient<typeof router> => {
 	const link = new RPCLink({
 		url: getRpcUrl(),
 		fetch: rpcFetch,
-		plugins: [
-			new BatchLinkPlugin({
-				mode: "streaming",
-				groups: [{ condition: () => true, context: {} }],
-			}),
-		],
+		plugins:
+			import.meta.env.MODE === "android" || (isTauri() && isAndroid())
+				? []
+				: [
+						new BatchLinkPlugin({
+							mode: "streaming",
+							groups: [{ condition: () => true, context: {} }],
+						}),
+					],
 		interceptors: [
 			onError((error) => {
 				if (error instanceof DOMException && error.name === "AbortError") return;

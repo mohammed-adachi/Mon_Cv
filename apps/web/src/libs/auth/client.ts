@@ -12,7 +12,6 @@ import {
 	usernameClient,
 } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
-
 import { apiUrl, getApiOrigin } from "../is-tauri";
 
 const getAuthClient = () => {
@@ -22,6 +21,7 @@ const getAuthClient = () => {
 		baseURL,
 		fetchOptions: {
 			credentials: "include",
+			timeout: 8000,
 		},
 		plugins: [
 			dashClient(),

@@ -3,8 +3,11 @@
 import type { AuthSession } from "@reactive-resume/auth/types";
 import { authClient } from "./client";
 
-export const getSession = async (): Promise<AuthSession | null> => {
+export const getSession = async (strict = false): Promise<AuthSession | null> => {
 	const { data, error } = await authClient.getSession();
-	if (error) return null;
+	if (error) {
+		if (strict) throw new Error(`Better Auth : ${error.message || error.statusText || error.status}`);
+		return null;
+	}
 	return data as AuthSession;
 };

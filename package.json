@@ -21,7 +21,7 @@
 	],
 	"scripts": {
 		"build": "turbo run build",
-		"build:web:android": "pnpm --filter web build",
+		"build:web:android": "pnpm --filter web build --mode android",
 		"doctor": "turbo run doctor",
 		"check": "biome check --write --unsafe .",
 		"db:generate": "turbo run db:generate --filter=@reactive-resume/db",

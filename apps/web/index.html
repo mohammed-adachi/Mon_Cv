@@ -18,7 +18,13 @@
 		<title>MonCV</title>
 	</head>
 	<body>
+		<section id="boot-status" role="status" style="padding:24px;color:#fafafa;background:#09090B;font:16px system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere">
+			<h1 id="boot-heading">MonCV</h1>
+			<p id="boot-details">Chargement de l’application…</p>
+			<button id="boot-reload" type="button" hidden>Réessayer</button>
+		</section>
 		<div id="app"></div>
+		<script src="/boot-diagnostics.js"></script>
 		<script type="module" src="/src/main.tsx"></script>
 	</body>
 </html>
