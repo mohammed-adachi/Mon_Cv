@@ -2,6 +2,15 @@ name: Android APK
 
 on:
   workflow_dispatch:
+    inputs:
+      package_mode:
+        description: "Test léger sans secrets ou Release signée avec votre clé"
+        type: choice
+        default: test-apk
+        options:
+          - test-apk
+          - release-apk
+          - release-aab
   push:
     tags:
       - "v*"
@@ -15,7 +24,9 @@ env:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
+    env:
+      PACKAGE_MODE: ${{ inputs.package_mode || 'test-apk' }}
 
     steps:
       - name: Checkout Repository
@@ -132,14 +143,40 @@ jobs:
       - name: Install FreeCV launcher icons
         run: node scripts/freecv-icons.cjs
 
-      - name: Build Android APK (Debug)
+      - name: Build Android package
         env:
           CARGO_INCREMENTAL: "0"
-          RUST_BACKTRACE: "1"
+          CARGO_PROFILE_DEV_DEBUG: "0"
+          CARGO_PROFILE_DEV_STRIP: "symbols"
           GRADLE_OPTS: "-Xmx4g -Dorg.gradle.daemon=false"
-        run: pnpm tauri android build --debug --apk --target aarch64 --ci
+        run: |
+          set -euo pipefail
+          case "$PACKAGE_MODE" in
+            test-apk) pnpm tauri android build --debug --apk --target aarch64 --ci ;;
+            release-apk) pnpm tauri android build --apk --target aarch64 --ci ;;
+            release-aab) pnpm tauri android build --aab --target aarch64 --ci ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Prepare and verify Android package
+        env:
+          KEYSTORE_B64: ${{ env.PACKAGE_MODE != 'test-apk' && secrets.FREECV_KEYSTORE_BASE64 || '' }}
+          STORE_PASSWORD: ${{ env.PACKAGE_MODE != 'test-apk' && secrets.FREECV_KEYSTORE_PASSWORD || '' }}
+          KEY_ALIAS: ${{ env.PACKAGE_MODE != 'test-apk' && secrets.FREECV_KEY_ALIAS || '' }}
+          KEY_PASSWORD: ${{ env.PACKAGE_MODE != 'test-apk' && secrets.FREECV_KEY_PASSWORD || '' }}
+        run: bash scripts/freecv-package.sh
+
+      - name: Upload FreeCV package
+        if: env.PACKAGE_MODE != 'test-apk'
+        uses: actions/upload-artifact@v7
+        with:
+          name: freecv-${{ env.PACKAGE_MODE }}
+          path: freecv-output/*
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload APK Artifact
+        if: env.PACKAGE_MODE == 'test-apk'
         uses: actions/upload-artifact@v7
         with:
           name: freecv-android-offline-debug-apk
