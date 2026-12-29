@@ -53,12 +53,12 @@ describe("getRootStructuredData", () => {
 		expect(schemas).toHaveLength(4);
 		expect(schemas[0]).toMatchObject({
 			"@type": "WebSite",
-			name: "MonCV",
+			name: "FreeCV",
 			url: "http://localhost:3000/",
 		});
 		expect(schemas[1]).toMatchObject({
 			"@type": ["SoftwareApplication", "WebApplication"],
-			name: "MonCV",
+			name: "FreeCV",
 			applicationCategory: "BusinessApplication",
 			operatingSystem: "Web",
 			offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -67,7 +67,7 @@ describe("getRootStructuredData", () => {
 			"@type": "FAQPage",
 			mainEntity: expect.arrayContaining([
 				expect.objectContaining({
-					name: "Is MonCV really free?",
+					name: "Is FreeCV really free?",
 				}),
 			]),
 		});

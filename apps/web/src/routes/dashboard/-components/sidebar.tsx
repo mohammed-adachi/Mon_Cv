@@ -117,7 +117,7 @@ export function DashboardSidebar() {
 							render={
 								<Link to="/">
 									<BrandIcon variant="icon" className="size-6" />
-									<h1 className="sr-only">MonCV</h1>
+									<h1 className="sr-only">FreeCV</h1>
 								</Link>
 							}
 						/>
@@ -170,7 +170,7 @@ export function DashboardSidebar() {
 
 									<div className="transition-[margin,opacity] duration-200 ease-in-out group-data-[collapsible=icon]:-ms-8 group-data-[collapsible=icon]:opacity-0">
 										<p className="font-medium">{session.user.name}</p>
-										<p className="text-muted-foreground text-xs">{session.user.email}</p>
+										{!isOfflineMode() && <p className="text-muted-foreground text-xs">{session.user.email}</p>}
 									</div>
 								</SidebarMenuButton>
 							)}

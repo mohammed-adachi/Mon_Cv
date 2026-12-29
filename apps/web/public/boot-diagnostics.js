@@ -10,7 +10,7 @@
 		if (ready || !panel) return;
 		clearTimeout(timer);
 		panel.hidden = false;
-		heading.textContent = "MonCV — diagnostic de démarrage";
+		heading.textContent = "FreeCV — diagnostic de démarrage";
 		details.textContent =
 			String(message) +
 			"\nOrigine : " +

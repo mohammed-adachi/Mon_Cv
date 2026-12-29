@@ -7,7 +7,7 @@ type Props = React.ComponentProps<"span"> & {
 export function BrandIcon({ variant = "logo", className, ...props }: Props) {
 	return (
 		<span className={cn("font-bold text-2xl tracking-tight", className)} {...props}>
-			MonCV
+			FreeCV
 		</span>
 	);
 }

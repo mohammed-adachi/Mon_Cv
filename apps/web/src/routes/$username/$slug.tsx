@@ -19,8 +19,8 @@ export const Route = createFileRoute("/$username/$slug")({
 	},
 	head: ({ loaderData }) => {
 		const resume = loaderData?.resume;
-		const title = resume ? resume.name || resume.data.basics.name || "Resume" : "MonCV";
-		return { meta: [{ title: `${title} - MonCV` }, createNoindexFollowMeta()] };
+		const title = resume ? resume.name || resume.data.basics.name || "Resume" : "FreeCV";
+		return { meta: [{ title: `${title} - FreeCV` }, createNoindexFollowMeta()] };
 	},
 	onError: (error) => {
 		if (error instanceof ORPCError && error.code === "NEED_PASSWORD") {

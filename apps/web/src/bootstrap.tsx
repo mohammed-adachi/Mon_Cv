@@ -20,14 +20,14 @@ class StartupErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 	}
 
 	componentDidCatch(error: Error) {
-		console.error("[MonCV render]", error);
+		console.error("[FreeCV render]", error);
 	}
 
 	render() {
 		if (!this.state.error) return this.props.children;
 		return (
 			<main style={{ padding: 24, color: "#fafafa", background: "#09090B", minHeight: "100vh" }}>
-				<h1>MonCV — erreur de rendu</h1>
+				<h1>FreeCV — erreur de rendu</h1>
 				<p style={{ overflowWrap: "anywhere" }}>{this.state.error.message}</p>
 				<button type="button" onClick={() => window.location.reload()}>
 					Réessayer

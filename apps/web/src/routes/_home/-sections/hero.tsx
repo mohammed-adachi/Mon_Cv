@@ -27,7 +27,7 @@ export function Hero() {
 						autoPlay
 						playsInline
 						src="/videos/timelapse.mp4"
-						aria-label="Démonstration de la création d'un CV avec MonCV"
+						aria-label="Démonstration de la création d'un CV avec FreeCV"
 						className="pointer-events-none size-full rounded-md border object-cover"
 					/>
 
@@ -59,8 +59,8 @@ export function Hero() {
 					transition={{ duration: 0.45, delay: 0.82 }}
 				>
 					<Trans>
-						MonCV vous offre une interface moderne et intuitive pour concevoir un CV professionnel,
-						le personnaliser selon vos besoins et le partager en toute simplicité.
+						FreeCV vous offre une interface moderne et intuitive pour concevoir un CV professionnel, le personnaliser
+						selon vos besoins et le partager en toute simplicité.
 					</Trans>
 				</m.p>
 

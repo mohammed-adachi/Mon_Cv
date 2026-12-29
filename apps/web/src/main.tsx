@@ -11,7 +11,7 @@ async function start() {
 		const { mount } = await import("./bootstrap");
 		await mount();
 	} catch (error) {
-		console.error("[MonCV startup]", error);
+		console.error("[FreeCV startup]", error);
 		window.MonCVBoot?.fail(error instanceof Error ? error.message : String(error));
 	}
 }

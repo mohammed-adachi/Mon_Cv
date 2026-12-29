@@ -84,7 +84,7 @@ export function ApiKeysSettingsPage() {
 
 					<p className="text-muted-foreground leading-relaxed">
 						<Trans>
-							Explore the API documentation to learn how to integrate MonCV with your applications. Find detailed
+							Explore the API documentation to learn how to integrate FreeCV with your applications. Find detailed
 							endpoints, request examples, and authentication methods.
 						</Trans>
 					</p>

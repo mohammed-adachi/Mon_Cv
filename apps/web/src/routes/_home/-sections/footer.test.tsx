@@ -22,11 +22,11 @@ describe("Footer", () => {
 	it("renders the brand icon and name", () => {
 		const { container } = renderFooter();
 		const text = container.textContent ?? "";
-		expect(text).toContain("MonCV");
+		expect(text).toContain("FreeCV");
 	});
 
-	it("includes MonCV version copy via Copyright", () => {
+	it("includes FreeCV version copy via Copyright", () => {
 		renderFooter();
-		expect(screen.getByText(/MonCV v9\.9\.9/)).toBeInTheDocument();
+		expect(screen.getByText(/FreeCV v9\.9\.9/)).toBeInTheDocument();
 	});
 });

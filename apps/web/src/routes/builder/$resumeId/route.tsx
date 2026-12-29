@@ -46,7 +46,7 @@ export const Route = createFileRoute("/builder/$resumeId")({
 	},
 	head: ({ loaderData }) => ({
 		meta: loaderData
-			? [{ title: `${loaderData.name} - MonCV` }, createNoindexFollowMeta()]
+			? [{ title: `${loaderData.name} - FreeCV` }, createNoindexFollowMeta()]
 			: [createNoindexFollowMeta()],
 	}),
 });

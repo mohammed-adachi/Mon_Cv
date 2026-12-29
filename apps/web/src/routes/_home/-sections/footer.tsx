@@ -15,7 +15,7 @@ export function Footer() {
 			<div className="flex flex-col items-center gap-4 text-center">
 				<BrandIcon variant="logo" className="size-10" />
 				<div>
-					<h2 className="font-semibold text-lg tracking-tight">MonCV</h2>
+					<h2 className="font-semibold text-lg tracking-tight">FreeCV</h2>
 					<p className="max-w-xs text-muted-foreground text-sm leading-relaxed">
 						Un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de
 						votre CV.

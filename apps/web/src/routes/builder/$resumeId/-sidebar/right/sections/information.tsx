@@ -14,11 +14,11 @@ export function InformationSectionBuilder() {
 				<div className="space-y-2 text-xs leading-normal">
 					<Trans>
 						<p>
-							Thank you for using MonCV! This app is a labor of love, created mostly in my spare time, with wonderful
+							Thank you for using FreeCV! This app is a labor of love, created mostly in my spare time, with wonderful
 							support from open-source contributors around the world.
 						</p>
 						<p>
-							If MonCV has been helpful to you, and you'd like to help keep it free and open for everyone, please
+							If FreeCV has been helpful to you, and you'd like to help keep it free and open for everyone, please
 							consider making a donation. Every little bit is appreciated!
 						</p>
 					</Trans>
@@ -27,7 +27,7 @@ export function InformationSectionBuilder() {
 				<Button size="sm" variant="default" nativeButton={false} className="mt-2 whitespace-normal px-4! text-xs">
 					<HandHeartIcon />
 					<span className="truncate">
-						<Trans>Support MonCV</Trans>
+						<Trans>Support FreeCV</Trans>
 					</span>
 				</Button>
 			</div>

@@ -11,6 +11,7 @@ import { Separator } from "@reactive-resume/ui/components/separator";
 import { Tabs, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { cn } from "@reactive-resume/utils/style";
 import { Combobox } from "@/components/ui/combobox";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { orpc } from "@/libs/orpc/client";
 import { DashboardHeader } from "../-components/header";
 import { GridView } from "./-components/grid-view";
@@ -59,7 +60,7 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-4">
-			<DashboardHeader icon={ReadCvLogoIcon} title={t`Resumes`} />
+			<DashboardHeader icon={ReadCvLogoIcon} title={isOfflineMode() ? "FreeCV" : t`Resumes`} />
 
 			<Separator />
 

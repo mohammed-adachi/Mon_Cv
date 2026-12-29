@@ -6,7 +6,7 @@
 	"app": {
 		"windows": [
 			{
-				"title": "MonCV",
+				"title": "FreeCV",
 				"useHttpsScheme": true,
 				"width": 400,
 				"height": 800,

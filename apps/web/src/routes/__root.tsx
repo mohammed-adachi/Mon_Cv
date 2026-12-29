@@ -34,11 +34,11 @@ type RouterContext = {
 	flags: FeatureFlags;
 };
 
-const appName = "MonCV";
+const appName = "FreeCV";
 const tagline = "Un constructeur de CV gratuit et open-source";
 const title = `${appName} — ${tagline}`;
 const description =
-	"MonCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.";
+	"FreeCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	component: RootComponent,
@@ -60,10 +60,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 				{ name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
 				// Meta Tags
 				{ name: "theme-color", content: "#09090B" },
-				{ name: "application-name", content: "MonCV" },
+				{ name: "application-name", content: "FreeCV" },
 				{ name: "mobile-web-app-capable", content: "yes" },
 				{ name: "apple-mobile-web-app-capable", content: "yes" },
-				{ name: "apple-mobile-web-app-title", content: "MonCV" },
+				{ name: "apple-mobile-web-app-title", content: "FreeCV" },
 				{ name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
 				// Twitter Tags
 				{ property: "twitter:image", content: `${appUrl}/opengraph/banner.jpg` },

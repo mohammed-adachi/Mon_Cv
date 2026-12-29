@@ -1,6 +1,6 @@
 {
 	"$schema": "https://raw.githubusercontent.com/nicolasgarcia214/tauri-v2-schema/refs/heads/main/tauri.conf.json",
-	"productName": "MonCV",
+	"productName": "FreeCV",
 	"version": "5.1.9",
 	"identifier": "com.moncv.desktop",
 	"build": {
@@ -12,7 +12,7 @@
 	"app": {
 		"windows": [
 			{
-				"title": "MonCV",
+				"title": "FreeCV",
 				"width": 1280,
 				"height": 800,
 				"minWidth": 900,
@@ -34,7 +34,7 @@
 		"icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png"],
 		"category": "Productivity",
 		"shortDescription": "Un constructeur de CV gratuit et open-source",
-		"longDescription": "MonCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.",
+		"longDescription": "FreeCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.",
 		"copyright": "MIT"
 	}
 }

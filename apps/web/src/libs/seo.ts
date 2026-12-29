@@ -1,5 +1,5 @@
 const productionRootUrl = "http://localhost:3000/";
-const appName = "MonCV";
+const appName = "FreeCV";
 
 type JsonLd = Record<string, unknown>;
 
@@ -51,7 +51,7 @@ export const getRootStructuredData = (canonicalUrl: string): JsonLd[] => [
 		name: appName,
 		url: canonicalUrl,
 		description:
-			"MonCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.",
+			"FreeCV est un constructeur de CV gratuit et open-source qui simplifie la création, la mise à jour et le partage de votre CV.",
 		applicationCategory: "BusinessApplication",
 		operatingSystem: "Web",
 		isAccessibleForFree: true,
@@ -87,14 +87,14 @@ export const createRootStructuredDataScript = (canonicalUrl: string) =>
 
 const homeFaqJsonLdItems = [
 	{
-		question: "Is MonCV really free?",
+		question: "Is FreeCV really free?",
 		answer:
-			"Yes! MonCV is completely free to use, with no hidden costs, premium tiers, or subscription fees. It's open-source and will always remain free.",
+			"Yes! FreeCV is completely free to use, with no hidden costs, premium tiers, or subscription fees. It's open-source and will always remain free.",
 	},
 	{
 		question: "How is my data protected?",
 		answer:
-			"Your data is stored securely and is never shared with third parties. You can also self-host MonCV on your own servers for complete control over your data.",
+			"Your data is stored securely and is never shared with third parties. You can also self-host FreeCV on your own servers for complete control over your data.",
 	},
 	{
 		question: "Can I export my resume to PDF?",
@@ -102,14 +102,14 @@ const homeFaqJsonLdItems = [
 			"Absolutely! You can export your resume to PDF with a single click. The exported PDF maintains all your formatting and styling perfectly.",
 	},
 	{
-		question: "Is MonCV available in multiple languages?",
+		question: "Is FreeCV available in multiple languages?",
 		answer:
-			"Yes, MonCV is available in multiple languages. You can choose your preferred language in the settings page, or using the language switcher in the top right corner. If you don't see your language, or you would like to improve the existing translations, you can contribute to the translations on Crowdin.",
+			"Yes, FreeCV is available in multiple languages. You can choose your preferred language in the settings page, or using the language switcher in the top right corner. If you don't see your language, or you would like to improve the existing translations, you can contribute to the translations on Crowdin.",
 	},
 	{
-		question: "What makes MonCV different from other resume builders?",
+		question: "What makes FreeCV different from other resume builders?",
 		answer:
-			"MonCV is open-source, privacy-focused, and completely free. Unlike other resume builders, it doesn't show ads, track your data, or limit your features behind a paywall.",
+			"FreeCV is open-source, privacy-focused, and completely free. Unlike other resume builders, it doesn't show ads, track your data, or limit your features behind a paywall.",
 	},
 	{
 		question: "How do I share my resume?",

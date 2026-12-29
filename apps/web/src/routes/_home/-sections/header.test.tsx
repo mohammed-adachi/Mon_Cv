@@ -43,7 +43,7 @@ describe("Header", () => {
 		const { container } = renderHeader();
 		const home = Array.from(container.querySelectorAll("a")).find((a) => a.getAttribute("href") === "/");
 		expect(home).toBeDefined();
-		expect(home?.getAttribute("aria-label")).toBe("MonCV - Go to homepage");
+		expect(home?.getAttribute("aria-label")).toBe("FreeCV - Go to homepage");
 	});
 
 	it("renders a dashboard link with the documented aria-label", () => {

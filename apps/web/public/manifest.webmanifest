@@ -1,6 +1,6 @@
 {
-	"name": "MonCV",
-	"short_name": "MonCV",
+	"name": "FreeCV",
+	"short_name": "FreeCV",
 	"description": "Un constructeur de CV gratuit et open-source.",
 	"id": "/?source=pwa",
 	"start_url": "/?source=pwa",

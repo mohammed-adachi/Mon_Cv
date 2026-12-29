@@ -21,14 +21,14 @@ const renderCopyright = (props?: React.ComponentProps<typeof Copyright>) =>
 	);
 
 describe("Copyright", () => {
-	it("renders the MonCV version string", () => {
+	it("renders the FreeCV version string", () => {
 		renderCopyright();
-		expect(screen.getByText(/MonCV v9\.9\.9/)).toBeInTheDocument();
+		expect(screen.getByText(/FreeCV v9\.9\.9/)).toBeInTheDocument();
 	});
 
-	it("renders the WhatsApp contact number", () => {
+	it("does not expose personal contact details", () => {
 		renderCopyright();
-		expect(screen.getByText("Contact : 0696483999")).toBeInTheDocument();
+		expect(screen.queryByText(/Contact|WhatsApp/i)).not.toBeInTheDocument();
 	});
 
 	it("merges custom className into the wrapper", () => {

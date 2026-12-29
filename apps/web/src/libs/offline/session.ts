@@ -4,12 +4,12 @@ import type { AuthSession } from "@reactive-resume/auth/types";
 export const offlineSession = {
 	user: {
 		id: "moncv-local",
-		name: "MonCV local",
+		name: "FreeCV local",
 		email: "local@moncv.invalid",
 		emailVerified: true,
 		image: null,
 		username: "local",
-		displayUsername: "MonCV local",
+		displayUsername: "FreeCV local",
 		twoFactorEnabled: false,
 		createdAt: new Date(0),
 		updatedAt: new Date(0),

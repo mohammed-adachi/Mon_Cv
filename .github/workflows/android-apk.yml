@@ -112,6 +112,26 @@ jobs:
             pnpm tauri android init --ci
           fi
 
+      - name: Set Android launcher label
+        run: |
+          python3 - <<'PYTHON'
+          import json
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          name = json.loads(Path("src-tauri/tauri.conf.json").read_text())["productName"]
+          path = Path("src-tauri/gen/android/app/src/main/res/values/strings.xml")
+          tree = ET.parse(path)
+          label = tree.find("./string[@name='app_name']")
+          if label is None:
+              raise SystemExit("Android app_name resource missing")
+          label.text = name
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PYTHON
+
+      - name: Install FreeCV launcher icons
+        run: node scripts/freecv-icons.cjs
+
       - name: Build Android APK (Debug)
         env:
           CARGO_INCREMENTAL: "0"
@@ -122,7 +142,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: moncv-android-offline-debug-apk
+          name: freecv-android-offline-debug-apk
           path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 14

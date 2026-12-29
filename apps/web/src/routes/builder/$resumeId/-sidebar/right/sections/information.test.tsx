@@ -30,7 +30,7 @@ describe("InformationSectionBuilder", () => {
 	it("renders the donation prompt", () => {
 		renderInfo();
 		expect(screen.getByText("Support the app by doing what you can!")).toBeInTheDocument();
-		expect(screen.getByText("Support MonCV")).toBeInTheDocument();
+		expect(screen.getByText("Support FreeCV")).toBeInTheDocument();
 	});
 
 	it("renders external resource labels (docs, source, bugs, translations, sponsors)", () => {

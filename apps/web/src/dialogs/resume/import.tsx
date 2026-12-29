@@ -231,12 +231,7 @@ export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 					<DownloadSimpleIcon />
 					<Trans>Import an existing resume</Trans>
 				</DialogTitle>
-				<DialogDescription>
-					<Trans>
-						Continue where you left off by importing an existing resume you created using MonCV or any another resume
-						builder. Supported formats include PDF, Microsoft Word, as well as JSON files from MonCV.
-					</Trans>
-				</DialogDescription>
+				<DialogDescription>{isOfflineMode() ? "FreeCV · JSON" : "FreeCV · JSON, PDF, DOCX"}</DialogDescription>
 			</DialogHeader>
 
 			<form
@@ -266,17 +261,11 @@ export function ImportResumeDialog(_: DialogProps<"resume.import">) {
 										options={[
 											{
 												value: "reactive-resume-json",
-												label: t({
-													comment: "Import source option for current MonCV JSON format",
-													message: "MonCV (JSON)",
-												}),
+												label: "FreeCV (JSON)",
 											},
 											{
 												value: "reactive-resume-v4-json",
-												label: t({
-													comment: "Import source option for legacy MonCV v4 JSON format",
-													message: "MonCV v4 (JSON)",
-												}),
+												label: "FreeCV v4 (JSON)",
 											},
 											{
 												value: "json-resume-json",
