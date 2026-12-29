@@ -30,6 +30,7 @@ import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
 import { useAppSession } from "@/libs/auth/client";
 import { isOfflineMode } from "@/libs/is-tauri";
 import { saveResumeFile } from "@/libs/offline/export";
+import { fitPage } from "./fit-page";
 
 type BuilderDockProps = {
 	pageLayout: BuilderPreviewPageLayout;
@@ -42,7 +43,8 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 	const navigate = useNavigate();
 
 	const [_, copyToClipboard] = useCopyToClipboard();
-	const { zoomIn, zoomOut, centerView } = useControls();
+	const controls = useControls();
+	const { zoomIn, zoomOut, centerView } = controls;
 
 	const [isPrinting, setIsPrinting] = useState(false);
 
@@ -101,7 +103,7 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 	}, [resume]);
 
 	return (
-		<div className="fixed inset-x-0 bottom-4 flex items-center justify-center">
+		<div data-tools="" className="fixed inset-x-0 bottom-4 flex items-center justify-center">
 			<m.div
 				initial={{ opacity: 0, y: -18 }}
 				animate={{ opacity: 0.6, y: 0 }}
@@ -111,7 +113,11 @@ export function BuilderDock({ pageLayout, onTogglePageLayout }: BuilderDockProps
 			>
 				<DockIcon icon={MagnifyingGlassPlusIcon} title={t`Zoom in`} onClick={() => zoomIn(0.1)} />
 				<DockIcon icon={MagnifyingGlassMinusIcon} title={t`Zoom out`} onClick={() => zoomOut(0.1)} />
-				<DockIcon icon={CubeFocusIcon} title={t`Center view`} onClick={() => centerView()} />
+				<DockIcon
+					icon={CubeFocusIcon}
+					title={t`Center view`}
+					onClick={() => (isOfflineMode() ? fitPage(controls) : centerView())}
+				/>
 				<DockIcon
 					icon={pageLayout === "horizontal" ? AlignTopIcon : AlignCenterHorizontalIcon}
 					title={t`Toggle page stacking`}

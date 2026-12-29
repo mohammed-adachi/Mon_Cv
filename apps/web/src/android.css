@@ -1,0 +1,181 @@
+/* The body already includes the system insets in index.css. */
+[data-moncv="android"] {
+	--top: max(24px, env(safe-area-inset-top));
+	--bottom: max(40px, env(safe-area-inset-bottom));
+	--screen: calc(100dvh - var(--top) - var(--bottom));
+	--accent: #2454bd;
+	--tint: #dce6ff;
+}
+[data-moncv="android"].dark {
+	--accent: #b0caff;
+	--tint: #20365c;
+}
+[data-moncv="android"] body {
+	padding-block: var(--top) var(--bottom);
+}
+[data-moncv="android"] [data-slot="sidebar-wrapper"] {
+	min-height: var(--screen);
+}
+[data-moncv="android"] [data-dashboard] {
+	min-width: 0;
+}
+[data-moncv="android"] [data-filters] {
+	flex-wrap: wrap;
+	gap: 8px;
+}
+[data-moncv="android"] [data-filters] > div {
+	max-width: 100%;
+	flex-wrap: wrap;
+}
+[data-moncv="android"] [data-resumes] {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, max(130px, 36%)), 1fr));
+	gap: 12px;
+}
+[data-moncv="android"] [data-resumes] > div {
+	min-width: 0;
+}
+[data-moncv="android"] [data-cv-card] {
+	border-radius: 16px;
+}
+[data-moncv="android"] [data-resumes] > :nth-child(-n + 2) [data-cv-card] {
+	aspect-ratio: auto;
+	height: auto;
+	min-height: 112px;
+	padding: 14px 8px;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: var(--muted);
+}
+[data-moncv="android"] [data-resumes] > :first-child [data-cv-card] {
+	background: var(--tint);
+	color: var(--accent);
+}
+[data-moncv="android"] [data-resumes] > :nth-child(-n + 2) [data-cv-card] > div {
+	position: static;
+	padding: 0;
+	background: none;
+	text-align: center;
+}
+[data-moncv="android"] [data-resumes] > :nth-child(-n + 2) [data-cv-card] svg {
+	width: 32px;
+	height: 32px;
+}
+[data-moncv="android"] [data-resumes] > :nth-child(-n + 2) h3 {
+	white-space: normal;
+	font-size: 14px;
+	overflow-wrap: anywhere;
+}
+[data-moncv="android"] [data-resumes] > :nth-child(-n + 2) p {
+	display: none;
+}
+
+.android-editor {
+	display: grid;
+	height: var(--screen);
+	grid-template-rows: 56px minmax(0, 1fr) auto;
+}
+.android-editor > :first-child {
+	position: static;
+}
+.android-editor > :first-child > button,
+.android-editor > :first-child > div > span.me-2\.5 {
+	display: none;
+}
+.android-editor > :first-child > div {
+	width: 100%;
+	min-width: 0;
+}
+.android-pages {
+	position: relative;
+	overflow: hidden;
+}
+.android-pages > div {
+	position: absolute;
+	inset: 0;
+}
+.android-form > div:first-child {
+	display: none;
+}
+.android-form > [data-slot="scroll-area"] {
+	height: 100%;
+	margin-inline: 0;
+}
+.android-preview[inert] {
+	visibility: hidden;
+	pointer-events: none;
+}
+.android-preview > .fixed {
+	position: absolute;
+	inset: 0 0 60px;
+}
+.android-preview [data-tools] {
+	position: absolute;
+	bottom: -56px;
+}
+.android-preview [data-tools] > div {
+	max-width: 100%;
+	overflow-x: auto;
+	opacity: 1 !important;
+	padding: 2px;
+	background: var(--muted);
+}
+.android-preview [data-tools] button {
+	width: clamp(40px, 12vw, 48px);
+	height: 48px;
+}
+.android-preview [data-tools] svg {
+	width: 21px;
+	height: 21px;
+}
+.android-editor > nav {
+	display: flex;
+	padding: 6px 0;
+	background: var(--popover);
+	border-top: 1px solid var(--border);
+}
+.android-editor > nav button {
+	display: grid;
+	flex: 1;
+	justify-items: center;
+	gap: 3px;
+	font-size: 13px;
+	font-weight: 500;
+}
+.android-editor > nav span {
+	border-radius: 24px;
+	padding: 5px 20px;
+}
+.android-editor > nav [aria-pressed="true"] {
+	color: var(--accent);
+}
+.android-editor > nav [aria-pressed="true"] span {
+	background: var(--tint);
+}
+[data-moncv="android"]
+	:is([data-dashboard], .android-form, [role="dialog"])
+	:is(input[data-slot="input"], button[role="combobox"], [data-slot="sidebar-trigger"], [role="tab"]) {
+	min-height: 46px;
+	font-size: 16px;
+}
+.android-form [data-slot="scroll-area-viewport"] {
+	scroll-padding-block: 24px;
+}
+.android-form h2 {
+	font-size: 1.18rem;
+}
+.android-editor > :first-child :is(button, a) {
+	min-width: 48px;
+	min-height: 48px;
+}
+@media (max-height: 500px) {
+	.android-editor > nav button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.android-editor > nav span {
+		padding: 4px;
+	}
+}

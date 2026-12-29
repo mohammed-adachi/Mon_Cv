@@ -63,7 +63,7 @@ function RouteComponent() {
 
 			<Separator />
 
-			<div className="flex items-center gap-x-4">
+			<div data-filters="" className="flex items-center gap-x-4">
 				<div className="flex gap-2">
 					<Label>
 						<Trans>Sort by</Trans>

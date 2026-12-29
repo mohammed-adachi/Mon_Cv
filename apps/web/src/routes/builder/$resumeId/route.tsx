@@ -15,8 +15,10 @@ import {
 	useResumeStore,
 } from "@/features/resume/builder/draft";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { isOfflineMode } from "@/libs/is-tauri";
 import { orpc } from "@/libs/orpc/client";
 import { createNoindexFollowMeta } from "@/libs/seo";
+import { AndroidEditor } from "./-components/android-editor";
 import { BuilderHeader } from "./-components/header";
 import { BuilderSidebarLeft } from "./-sidebar/left";
 import { BuilderSidebarRight } from "./-sidebar/right";
@@ -85,6 +87,7 @@ function RouteComponent() {
 
 	if (!isInitialized) return null;
 
+	if (isOfflineMode()) return <AndroidEditor key={resumeId} />;
 	return <BuilderLayoutShell initialLayout={initialLayout} />;
 }
 

@@ -22,7 +22,7 @@ import { TemplateSectionBuilder } from "./sections/template";
 import { TypographySectionBuilder } from "./sections/typography";
 
 const visibleSections = rightSidebarSections.filter(
-	(section) => !isOfflineMode() || (section !== "sharing" && section !== "statistics"),
+	(section) => !isOfflineMode() || (section !== "sharing" && section !== "statistics" && section !== "information"),
 );
 
 function getSectionComponent(type: RightSidebarSection) {

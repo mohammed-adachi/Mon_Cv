@@ -6,6 +6,8 @@ import { Component, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import { getRouter } from "./router";
 import "./index.css";
+import "./android.css";
+import { isOfflineMode } from "./libs/is-tauri";
 
 type BoundaryProps = { children: ReactNode };
 type BoundaryState = { error: Error | null };
@@ -41,6 +43,7 @@ function Ready({ children }: BoundaryProps) {
 }
 
 export async function mount() {
+	if (isOfflineMode()) document.documentElement.dataset.moncv = "android";
 	const rootElement = document.getElementById("app");
 	if (!rootElement) throw new Error("Root element not found");
 
