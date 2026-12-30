@@ -73,6 +73,27 @@ describe("SQLite offline resume operations", () => {
 			expect(data.metadata.template).toBe(c.template);
 			expect(data.sections.experience.items[0]?.position).toBe(c.job);
 			expect(data.sections.skills.items).toHaveLength(4);
+			expect(data.summary.content).toContain(c.profile);
+			expect(data.sections.experience.items).toHaveLength(2);
+			expect(data.sections.experience.items[1]?.company).toBe(c.previousCompany);
+			expect(data.sections.education.items.some((item) => item.description.includes(c.thesis))).toBe(true);
+			expect(data.sections.skills.items.every((skill) => skill.keywords.length > 0)).toBe(true);
+			expect(data.sections.certifications.items[0]?.title).toBe(c.certificate);
+			expect(data.sections.volunteer.items[0]?.description).toContain(c.service);
+			expect(data.sections.references.items[0]?.position).toBe(c.previousCompany);
+			expect(data.sections.projects.items[0]?.name).toBe(c.project);
+			expect(data.metadata.layout.pages).toHaveLength(1);
+			const page = data.metadata.layout.pages[0];
+			const sections = [...(page?.main ?? []), ...(page?.sidebar ?? [])];
+			expect(sections.sort()).toEqual(
+				["summary", ...Object.keys(data.sections), ...data.customSections.map((section) => section.id)].sort(),
+			);
+			if (c.topic === "Publications") {
+				expect(data.sections.publications.items[0]?.title).toBe(c.detail);
+			} else {
+				expect(data.customSections[0]?.title).toBe(c.topic);
+				expect(data.customSections[0]?.items[0]).toMatchObject({ content: `<p>${c.detail}</p>` });
+			}
 			data.basics.name = "Test";
 			data.basics.email = "test@example.org";
 			await offlineResume.update({ id, data });
