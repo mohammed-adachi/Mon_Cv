@@ -48,7 +48,12 @@ function getSectionComponent(type: LeftSidebarSection) {
 		.exhaustive();
 }
 
-export function BuilderSidebarLeft() {
+type SidebarProps = { basicsFirst?: boolean };
+
+export function BuilderSidebarLeft({ basicsFirst = false }: SidebarProps = {}) {
+	const sections: readonly LeftSidebarSection[] = basicsFirst
+		? ["basics", ...leftSidebarSections.filter((section) => section !== "basics")]
+		: leftSidebarSections;
 	const scrollAreaRef = useRef<HTMLDivElement | null>(null);
 
 	return (
@@ -57,7 +62,7 @@ export function BuilderSidebarLeft() {
 
 			<ScrollArea ref={scrollAreaRef} className="@container h-[calc(100svh-3.5rem)] bg-background sm:ms-12">
 				<div className="space-y-4 p-4">
-					{leftSidebarSections.map((section) => (
+					{sections.map((section) => (
 						<Fragment key={section}>
 							{getSectionComponent(section)}
 							<Separator />

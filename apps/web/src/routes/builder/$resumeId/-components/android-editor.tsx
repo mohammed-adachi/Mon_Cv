@@ -1,13 +1,14 @@
 import { useLingui } from "@lingui/react";
 import { EyeIcon, PaintBrushIcon, PencilSimpleIcon } from "@phosphor-icons/react";
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import { BuilderSidebarLeft } from "../-sidebar/left";
 import { BuilderSidebarRight } from "../-sidebar/right";
 import { BuilderHeader } from "./header";
 
 export function AndroidEditor() {
-	const [view, setView] = useState("preview");
+	const hash = useLocation({ select: (location) => location.hash });
+	const [view, setView] = useState(hash === "content" ? "content" : "preview");
 	const { i18n } = useLingui();
 	const language = i18n.locale.split("-")[0];
 	const labels =
@@ -27,7 +28,7 @@ export function AndroidEditor() {
 			<BuilderHeader />
 			<div className="android-pages">
 				<div hidden={view !== "content"} className="android-form">
-					<BuilderSidebarLeft />
+					<BuilderSidebarLeft basicsFirst={hash === "content"} />
 				</div>
 				<div className="android-preview" inert={view !== "preview"}>
 					<Outlet />

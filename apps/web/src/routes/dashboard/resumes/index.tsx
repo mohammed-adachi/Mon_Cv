@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { GridFourIcon, ListIcon, ReadCvLogoIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import z from "zod";
 import { Label } from "@reactive-resume/ui/components/label";
 import { Separator } from "@reactive-resume/ui/components/separator";
@@ -14,6 +14,7 @@ import { Combobox } from "@/components/ui/combobox";
 import { isOfflineMode } from "@/libs/is-tauri";
 import { orpc } from "@/libs/orpc/client";
 import { DashboardHeader } from "../-components/header";
+import { CareerGallery } from "./-components/career-gallery";
 import { GridView } from "./-components/grid-view";
 import { ListView } from "./-components/list-view";
 
@@ -38,6 +39,32 @@ export const Route = createFileRoute("/dashboard/resumes/")({
 });
 
 function RouteComponent() {
+	const [gallery, setGallery] = useState(isOfflineMode);
+	return (
+		<div className="space-y-4">
+			<DashboardHeader icon={ReadCvLogoIcon} title={isOfflineMode() ? "FreeCV" : t`Resumes`} />
+			<Separator />
+			{isOfflineMode() && (
+				<div className="grid grid-cols-2 rounded-2xl bg-muted p-1">
+					{[true, false].map((show) => (
+						<button
+							key={String(show)}
+							type="button"
+							aria-pressed={gallery === show}
+							className="min-h-11 rounded-xl font-semibold text-muted-foreground text-sm aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+							onClick={() => setGallery(show)}
+						>
+							{show ? "Par métier" : "Mes CV"}
+						</button>
+					))}
+				</div>
+			)}
+			{gallery ? <CareerGallery /> : <PersonalResumes />}
+		</div>
+	);
+}
+
+function PersonalResumes() {
 	const { i18n } = useLingui();
 	const { tags, sort, view } = Route.useSearch();
 	const navigate = useNavigate({ from: Route.fullPath });
@@ -60,10 +87,6 @@ function RouteComponent() {
 
 	return (
 		<div className="space-y-4">
-			<DashboardHeader icon={ReadCvLogoIcon} title={isOfflineMode() ? "FreeCV" : t`Resumes`} />
-
-			<Separator />
-
 			<div data-filters="" className="flex items-center gap-x-4">
 				<div className="flex gap-2">
 					<Label>

@@ -1,7 +1,11 @@
 // @vitest-environment node
+
+import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, describe, expect, it, vi } from "vitest";
-import { offlineResume, serialOffline } from "./database";
+import { careerData } from "./career-data";
+import { careers } from "./careers";
+import { offlineResume, saveCareerCopy, serialOffline } from "./database";
 
 const { sqlite } = vi.hoisted(() => ({ sqlite: { current: undefined as DatabaseSync | undefined } }));
 vi.mock("@tauri-apps/plugin-sql", () => ({
@@ -54,6 +58,31 @@ describe("SQLite offline resume operations", () => {
 		await offlineResume.delete({ id: copy });
 	});
 
+	it("creates independent, editable copies for every career with the bundled portrait", async () => {
+		const portrait =
+			"data:image/jpeg;base64," +
+			readFileSync(new URL("../../../public/photos/sample-picture.jpg", import.meta.url)).toString("base64");
+		expect(careers).toHaveLength(25);
+		expect(new Set(careers.map((c) => c.domain)).size).toBe(21);
+		expect(new Set(careers.map((c) => c.template)).size).toBe(15);
+		expect(new Set(careers.map((c) => c.id)).size).toBe(careers.length);
+		for (const c of careers) {
+			const id = await saveCareerCopy(c.job, careerData(c, portrait));
+			const { data } = await offlineResume.getById({ id });
+			expect(data.picture.url).toBe(portrait);
+			expect(data.metadata.template).toBe(c.template);
+			expect(data.sections.experience.items[0]?.position).toBe(c.job);
+			expect(data.sections.skills.items).toHaveLength(4);
+			data.basics.name = "Test";
+			data.basics.email = "test@example.org";
+			await offlineResume.update({ id, data });
+			expect((await offlineResume.getById({ id })).data.basics.name).toBe("Test");
+			const copy = await saveCareerCopy(c.job, careerData(c, portrait));
+			expect((await offlineResume.getById({ id: copy })).data.basics.name).toBe("Hamza Smouni");
+			await offlineResume.delete({ id });
+			await offlineResume.delete({ id: copy });
+		}
+	}, 30_000);
 	it("imports an embedded photo and rejects external photo URLs", async () => {
 		const id = await offlineResume.create({ name: "Photo", slug: "photo", tags: [], withSampleData: true });
 		const { data } = await offlineResume.getById({ id });

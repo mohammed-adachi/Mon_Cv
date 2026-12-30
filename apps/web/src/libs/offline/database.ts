@@ -99,6 +99,10 @@ async function create(input: { name: string; slug: string; tags: string[]; data:
 	return resume.id;
 }
 
+export function saveCareerCopy(name: string, data: ResumeData) {
+	return serialOffline(() => create({ name, slug: `${slugify(name)}-${generateId()}`, tags: [], data }));
+}
+
 export const offlineResume = {
 	async list(input?: Inputs["list"]): Promise<Outputs["list"]> {
 		const rows = await all();
