@@ -66,3 +66,12 @@ src-tauri/gen/
 
 # Generated bundled offline fonts
 /apps/web/public/fonts/offline/
+
+# Local scratch files
+*.patch
+!patches/*.patch
+/prompt*.txt
+/log*.txt
+/lien.txt
+/ccc
+/FreeCV-Play.png
